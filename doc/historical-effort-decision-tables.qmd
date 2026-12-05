@@ -1,0 +1,182 @@
+---
+title: "Historical EBS pollock decision tables and fishing effort"
+date: 2026-12-05
+lang: en-US
+lightbox: true
+engine: knitr
+format:
+  html:
+    toc: true
+    embed-resources: true
+    code-fold: true
+    tbl-cap-location: top
+execute:
+  message: false
+---
+
+This development note summarizes the 2018–2024 eastern Bering Sea pollock decision tables and checks their forecasts against later estimates of fishing mortality. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
+
+## Historical decision tables
+
+The bottom row of each decision table gives the probability that theoretical fishing effort in the following year exceeds effort estimated for the assessment year, conditional on the following year's catch. The proxy was age-6 fishing mortality in the 2018–2020 assessments and mean fishing mortality across ages in the 2021–2024 assessments. [2020 ADMB source](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/src/pm.tpl#L1951) · [2021 ADMB source](https://github.com/afsc-assessments/ebswp_2023/blob/138e926998a086d47c2bcd48756bd02860610df6/src/pm.tpl#L2360)
+
+@tbl-historical-effort compares three common next-year catches. Each bracket gives the reported probabilities at the nearest tabulated catches below and above the target. Intermediate values use linear interpolation. The catch column gives the realized full-year total for the assessment year from Table 1 of the 2026 SAFE, in metric tons.
+
+```{r}
+#| label: input-data
+
+# Each named value pairs a catch in kt with the published probability in percent.
+# These are all the scenarios needed to bracket the requested and realized catches.
+decision_rows <- list(
+  "2018" = c("1000" = 4, "1250" = 42, "1374" = 64, "1500" = 79),
+  "2019" = c("1000" = 13, "1250" = 95, "1387" = 100, "1500" = 100),
+  "2020" = c("1150" = 47, "1300" = 69, "1350" = 74, "1450" = 82),
+  "2021" = c("1000" = 14, "1150" = 49, "1300" = 78, "1375" = 87, "1450" = 92),
+  "2022" = c("1150" = 27, "1300" = 62, "1450" = 85),
+  "2023" = c("1150" = 31, "1260" = 43, "1300" = 47, "1450" = 61),
+  "2024" = c("975" = 8, "1300" = 38, "1625" = 64)
+)
+archive_2024 <- c("975" = 0, "1300" = 0, "1625" = 100)
+
+annual_catch <- tibble::tibble(
+  year = 2018:2025,
+  catch_t = c(1379288, 1409346, 1367236, 1376258, 1105419, 1310592, 1311261, 1326216)
+)
+
+table_sources <- tibble::tibble(
+  assessment_year = 2018:2024,
+  source = c(
+    "[2018 Table 44](https://apps-afsc.fisheries.noaa.gov/REFM/docs/2018/BSAI/2018EBSpollock.pdf#page=84)",
+    "[2019 Table 49](https://apps-afsc.fisheries.noaa.gov/refm/docs/2019/EBSPollock.pdf#page=90)",
+    "[2020 Table 48](https://apps-afsc.fisheries.noaa.gov/refm/docs/2020/EBSPollock.pdf#page=92)",
+    "[2021 Table 1-38](https://apps-afsc.fisheries.noaa.gov/refm/docs/2021/EBSPollock.pdf#page=90)",
+    "[2022 Table 1-34](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2022/EBSPollock.pdf#page=83)",
+    "[2023 Table 34](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2023/EBSPollock.pdf#page=86)",
+    "[2024 Plan Team Table 34](https://meetings.npfmc.org/CommentReview/DownloadFile?fileName=EBS+pollock+2024.pdf&p=fd701b27-37f3-4a8e-abb9-bc969d8c92c0.pdf#page=92)"
+  )
+)
+
+interpolate <- function(grid, target_kt) {
+  scenario_kt <- as.numeric(names(grid))
+  stopifnot(
+    all(diff(scenario_kt) > 0),
+    target_kt >= min(scenario_kt),
+    target_kt <= max(scenario_kt)
+  )
+  lower <- max(which(scenario_kt <= target_kt))
+  upper <- min(which(scenario_kt >= target_kt))
+  tibble::tibble(
+    estimate_pct = stats::approx(scenario_kt, grid, xout = target_kt)$y,
+    lower_pct = unname(grid[lower]),
+    upper_pct = unname(grid[upper]),
+    tabulated = lower == upper
+  )
+}
+```
+
+```{r}
+#| label: tbl-historical-effort
+#| tbl-cap: "Probability of higher theoretical fishing effort in the next year, conditional on next-year catch."
+
+historical <- tidyr::expand_grid(
+  assessment_year = 2018:2024,
+  target_kt = c(1200, 1375, 1400)
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(result = list(interpolate(
+    decision_rows[[as.character(assessment_year)]], target_kt
+  ))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(result) |>
+  dplyr::mutate(display = dplyr::if_else(
+    tabulated,
+    sprintf("%.0f%% (tabulated)", estimate_pct),
+    sprintf("%.1f%% [%.0f–%.0f%%]", estimate_pct, lower_pct, upper_pct)
+  )) |>
+  dplyr::select(assessment_year, target_kt, display) |>
+  tidyr::pivot_wider(names_from = target_kt, names_prefix = "kt_", values_from = display) |>
+  dplyr::left_join(annual_catch, by = c("assessment_year" = "year")) |>
+  dplyr::left_join(table_sources, by = "assessment_year")
+
+historical |>
+  gt::gt() |>
+  gt::cols_move(columns = catch_t, after = assessment_year) |>
+  gt::cols_label(
+    assessment_year = "Assessment year", catch_t = "Realized catch (t)",
+    kt_1200 = "1,200 kt", kt_1375 = "1,375 kt", kt_1400 = "1,400 kt",
+    source = "Source table"
+  ) |>
+  gt::fmt_integer(columns = catch_t) |>
+  gt::fmt_markdown(columns = source) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(kt_1200, kt_1375, kt_1400))
+  )
+```
+
+For 2024, the November Plan Team table and the Council-review working copy agree at the bracketing catches used above. The NPFMC SAFE archive copy reports 0% at 975 and 1,300 kt and 100% at 1,625 kt. Linear interpolation of that copy gives 0.0% [0–0%], 23.1% [0–100%], and 30.8% [0–100%] at 1,200, 1,375, and 1,400 kt, respectively. [NPFMC SAFE archive, Table 38](https://files.npfmc.org/SAFE/2024/EBSpollock.pdf#page=96)
+
+## Retrospective check
+
+For each forecast, I interpolated the original probability at the realized next-year catch. I compared it with the change in the same fishing mortality proxy between those two years in the saved 2026 Model 26.0 fit. Both years in a comparison come from that common fit. The mean fishing mortality proxy is the arithmetic mean across ages 1–14 and the 15+ group.
+
+The embedded fishing mortality values were extracted from the Fishery fleet and sex-combined slice of the fit's `quantities$F_flt_age` array. The saved `fit.rds` has SHA-256 `ac11f9a03fd84cb6225188b1c595e016104ccdc4bb642e350e42047efa4dae2e`. The note uses those saved values directly.
+
+```{r}
+#| label: tbl-retrospective-effort
+#| tbl-cap: "Historical forecasts at realized next-year catches and subsequent changes estimated by Model 26.0."
+
+later_fit <- tibble::tibble(
+  assessment_year = 2018:2024,
+  outcome_year = 2019:2025,
+  f_assessment = c(
+    0.2764728403030, 0.3329354929675, 0.3455617152026, 0.2419978331600,
+    0.1702051004739, 0.1625928459471, 0.1486933495283
+  ),
+  f_outcome = c(
+    0.3329354929675, 0.3455617152026, 0.1897999081705, 0.1702051004739,
+    0.1625928459471, 0.1486933495283, 0.1631507075376
+  )
+)
+
+retrospective <- later_fit |>
+  dplyr::left_join(annual_catch, by = c("outcome_year" = "year")) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(probability = interpolate(
+    decision_rows[[as.character(assessment_year)]], catch_t / 1000
+  )$estimate_pct / 100) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    change = f_outcome / f_assessment - 1,
+    increase = change > 0,
+    direction_agreed = (probability > 0.5) == increase
+  )
+
+brier <- mean((retrospective$probability - retrospective$increase)^2)
+brier_constant <- mean((0.5 - retrospective$increase)^2)
+
+archive_row <- retrospective$assessment_year == 2024
+archive_probability <- interpolate(
+  archive_2024, retrospective$catch_t[archive_row] / 1000
+)$estimate_pct / 100
+archive_forecasts <- replace(retrospective$probability, archive_row, archive_probability)
+archive_agreement <- sum((archive_forecasts > 0.5) == retrospective$increase)
+archive_brier <- mean((archive_forecasts - retrospective$increase)^2)
+
+retrospective |>
+  dplyr::mutate(change_label = sprintf("%+.1f%%", 100 * change)) |>
+  dplyr::select(outcome_year, realized_next_t = catch_t, probability, change_label) |>
+  gt::gt() |>
+  gt::cols_label(
+    outcome_year = "Outcome year", realized_next_t = "Realized catch (t)",
+    probability = "Forecast chance of higher effort",
+    change_label = "Later estimated change in effort proxy"
+  ) |>
+  gt::fmt_integer(columns = realized_next_t) |>
+  gt::fmt_percent(columns = probability, decimals = 1) |>
+  gt::cols_align(align = "right", columns = change_label)
+```
+
+The direction favored by the forecasts agreed with the later estimate in `r sum(retrospective$direction_agreed)` of `r nrow(retrospective)` years. The mean squared probability error (Brier score, lower is better) was `r sprintf("%.3f", brier)`, compared with `r sprintf("%.3f", brier_constant)` for a constant 50% forecast. Using the alternative 2024 archived table gives `r sprintf("%.1f%%", 100 * archive_probability)` at the realized 2025 catch. The direction count remains `r archive_agreement` of `r nrow(retrospective)` and the Brier score rises to `r sprintf("%.3f", archive_brier)`.
+
+These forecasts showed little predictive skill in this comparison. The outcomes are later model estimates of fishing mortality. Seven year-to-year comparisons provide limited evidence about probability calibration, and the estimated direction can vary with assessment vintage. A check against actual fleet effort would require a consistent measure of fishing activity across years.
