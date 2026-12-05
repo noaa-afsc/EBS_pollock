@@ -14,7 +14,7 @@ execute:
   message: false
 ---
 
-This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort and spawning biomass below the historical mean. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
+This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort and for spawning biomass below the historical mean or below the biomass at maximum sustainable yield (BMSY). The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
 
 ## Theoretical fishing effort
 
@@ -306,3 +306,111 @@ The more likely direction agreed with the later estimate in `r biomass_hits` of 
 The alternative 2024 archive forecast gives `r sprintf("%.1f%%", 100 * archive_probability)` at realized catch and a Brier score of `r sprintf("%.3f", biomass_archive_brier)`, with `r biomass_archive_hits` of `r nrow(biomass)` directional matches. Extending each benchmark through its assessment year changes `r window_changes` of the seven outcomes.
 
 The forecasts showed little probability skill in this comparison. The historical projections set fishing mortality to achieve the first-year catch and carried that rate forward. The check conditions on the realized first-year catch and uses later model estimates for the outcomes. Forecast errors can reflect differences in subsequent fishing, recruitment, biological schedules and the assessment fit. Seven year-to-year comparisons give limited evidence about calibration.
+
+## Spawning biomass below BMSY
+
+### Forecast and benchmark
+
+This section uses the first below-*B*~MSY~ row in each decision table. Like the historical-mean row, it forecasts spawning biomass in the year after the catch scenario. For the 2023 assessment, the first row in Table 34 is printed as 2024. The decision-table definitions and archived model code place the forecast in 2025. [Archived 2023 projection code](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2393-L2396)
+
+The check uses the reported *B*~MSY~ point estimate from each assessment's reference-point section as a fixed threshold. It compares that value with the later spawning biomass estimate from the same 2026 Model 26.0 series used above. The 2026 assessment uses Tier 3 proxy reference points. For 2020, the archived report code selects Model 20.0a. The saved output reproduces the probabilities in Table 48 and gives the 2,257 kt benchmark. The decision-table discussion refers to Model 16.1. [2020 model selection](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/pm_20.R#L22-L39) · [2020 decision-table code](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/doc/tab.Rmd#L1019-L1035)
+
+### Historical decision tables
+
+@tbl-historical-bmsy uses the original scenario grid from each assessment and the same interpolation and brackets as the preceding tables. The seven source chapters are linked in @tbl-historical-effort.
+
+```{r}
+#| label: tbl-historical-bmsy
+#| tbl-cap: "Probability that spawning biomass in the year after the catch scenario is below BMSY."
+
+bmsy_rows <- list(
+  "2018" = c("1000" = 24, "1250" = 28, "1374" = 30, "1500" = 32),
+  "2019" = c("1000" = 23, "1250" = 28, "1387" = 31, "1500" = 34),
+  "2020" = c("1150" = 35, "1300" = 39, "1350" = 41, "1450" = 44),
+  "2021" = c("1000" = 58, "1150" = 63, "1300" = 68, "1375" = 71, "1450" = 73),
+  "2022" = c("1150" = 9, "1300" = 10, "1450" = 12),
+  "2023" = c("1150" = 22, "1260" = 24, "1300" = 25, "1450" = 28),
+  "2024" = c("975" = 28, "1300" = 33, "1625" = 39)
+)
+
+historical_scenarios(bmsy_rows) |>
+  dplyr::mutate(ssb_year = assessment_year + 2L) |>
+  dplyr::select(
+    bmsy_assessment = assessment_year, bmsy_assessment_catch_t = catch_t,
+    bmsy_target_year = ssb_year, bmsy_1200 = kt_1200,
+    bmsy_1375 = kt_1375, bmsy_1400 = kt_1400
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    bmsy_assessment = "Assessment year", bmsy_assessment_catch_t = "Realized catch (t)",
+    bmsy_target_year = "Biomass year",
+    bmsy_1200 = "1,200 kt", bmsy_1375 = "1,375 kt", bmsy_1400 = "1,400 kt"
+  ) |>
+  gt::fmt_integer(columns = bmsy_assessment_catch_t) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(bmsy_1200, bmsy_1375, bmsy_1400))
+  )
+```
+
+For 2024, the Plan Team table and Council-review working copy agree at the bracketing catches used here. In the SAFE archive copy, the first below-*B*~MSY~ row reports 0% through 1,950 kt and 100% at 2,600 kt. That version gives 0% at each of the three target catches. [NPFMC SAFE archive, Table 38](https://files.npfmc.org/SAFE/2024/EBSpollock.pdf#page=96)
+
+### Retrospective check
+
+@tbl-retrospective-bmsy scores the forecast interpolated at realized catch in the first projection year. It uses the following year's estimated biomass and the assessment's reported *B*~MSY~ as the comparison.
+
+```{r}
+#| label: tbl-retrospective-bmsy
+#| tbl-cap: "Historical below-BMSY forecasts at realized catches and the later Model 26.0 biomass estimates."
+
+bmsy_reference <- tibble::tibble(
+  assessment_year = 2018:2024,
+  original_bmsy_kt = c(2280, 2147, 2257, 2220, 2674, 2689, 2310)
+)
+
+bmsy_backtest <- realized_forecasts(bmsy_rows) |>
+  dplyr::left_join(bmsy_reference, by = "assessment_year") |>
+  dplyr::mutate(
+    ssb_year = catch_year + 1L,
+    later_ssb_kt = unname(ssb_kt[as.character(ssb_year)]),
+    below_bmsy = later_ssb_kt < original_bmsy_kt,
+    direction_agreed = (probability > 0.5) == below_bmsy
+  )
+
+bmsy_hits <- sum(bmsy_backtest$direction_agreed)
+bmsy_brier <- brier_score(bmsy_backtest$probability, bmsy_backtest$below_bmsy)
+bmsy_brier_constant <- brier_score(0.5, bmsy_backtest$below_bmsy)
+bmsy_brier_above <- brier_score(0, bmsy_backtest$below_bmsy)
+
+archive_bmsy_2024 <- c("975" = 0, "1300" = 0, "1625" = 0)
+bmsy_archive_row <- bmsy_backtest$assessment_year == 2024
+bmsy_archive_probability <- interpolate(
+  archive_bmsy_2024, bmsy_backtest$catch_t[bmsy_archive_row] / 1000
+)$estimate_pct / 100
+bmsy_archive_forecasts <- replace(
+  bmsy_backtest$probability, bmsy_archive_row, bmsy_archive_probability
+)
+bmsy_archive_brier <- brier_score(bmsy_archive_forecasts, bmsy_backtest$below_bmsy)
+bmsy_archive_hits <- sum((bmsy_archive_forecasts > 0.5) == bmsy_backtest$below_bmsy)
+
+bmsy_backtest |>
+  dplyr::mutate(bmsy_outcome = dplyr::if_else(below_bmsy, "Yes", "No")) |>
+  dplyr::select(
+    scored_bmsy_year = ssb_year, bmsy_prior_catch_t = catch_t,
+    bmsy_forecast = probability, later_ssb_kt, original_bmsy_kt, bmsy_outcome
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    scored_bmsy_year = "Biomass year", bmsy_prior_catch_t = "Prior-year catch (t)",
+    bmsy_forecast = "Forecast chance below BMSY", later_ssb_kt = "Later biomass (kt)",
+    original_bmsy_kt = "Historical BMSY (kt)", bmsy_outcome = "Below BMSY?"
+  ) |>
+  gt::fmt_integer(columns = c(bmsy_prior_catch_t, later_ssb_kt, original_bmsy_kt)) |>
+  gt::fmt_percent(columns = bmsy_forecast, decimals = 1)
+```
+
+All seven later biomass estimates were above their assessment's *B*~MSY~. The forecasts favored that outcome in `r bmsy_hits` of `r nrow(bmsy_backtest)` years. The 2021 assessment was the exception. It gave a 61.5% chance of below-*B*~MSY~ biomass in 2023, when the later estimate was 3,779 kt against a 2,220 kt benchmark.
+
+The Brier score was `r sprintf("%.3f", bmsy_brier)`. A constant 50% forecast scores `r sprintf("%.3f", bmsy_brier_constant)`, and a constant forecast of above-*B*~MSY~ biomass scores `r sprintf("%.3f", bmsy_brier_above)` in this sample. Substituting the archived 2024 forecast gives `r sprintf("%.0f%%", 100 * bmsy_archive_probability)` at realized catch, a Brier score of `r sprintf("%.3f", bmsy_archive_brier)`, and `r bmsy_archive_hits` of `r nrow(bmsy_backtest)` directional matches.
+
+This sample shows how the forecasts scored when biomass stayed above the historical benchmarks. Evaluating how well they anticipate below-threshold outcomes requires a sample that includes such outcomes. The scores use later model-estimated biomass and depend on the original catch scenarios and the fixed reference points used for scoring. The outcome estimates can also change with assessment vintage. For example, the 2021 assessment estimated that year's biomass at about 1,800 kt, below the 2019 benchmark of 2,147 kt. The 2026 fit estimates 2,619 kt for the same year. [2021 assessment](https://apps-afsc.fisheries.noaa.gov/refm/docs/2021/EBSPollock.pdf#page=32)
