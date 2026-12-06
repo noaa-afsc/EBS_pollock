@@ -1198,7 +1198,7 @@ The Brier score was `r sprintf("%.3f", fmsy_brier)`, compared with `r sprintf("%
 
 ## Conclusion
 
-The probability grade compares each Brier score with 0.250, the score for giving every event a 50% chance. Lower is better. The direction grade counts how often the forecast's more likely outcome matched the later fit. Its comparison rule always picks the most common fitted outcome for that row. The rule uses the same cases being graded, so it describes how well that simple choice would have worked in this sample.
+The probability grade compares each row's Brier score with 0.250, the score for giving every event a 50% chance. Lower is better. “Forecast matches” counts how often the forecast's more likely outcome agreed with the later fit. “Baseline matches” counts how often a rule that always picks the most common fitted outcome would have agreed. The direction grade compares those two counts. The baseline uses the same cases being graded, so it shows how well that simple choice would have worked in this sample.
 
 @tbl-decision-table-grades uses the primary table versions and the fitted outcomes from each check. “Fitted events” counts how often the condition named in the row occurred. Each row links to the checks at realized catches.
 
@@ -1273,7 +1273,7 @@ decision_grades |>
   gt::cols_label(
     grade_row_link = "Decision-table row", grade_events = "Fitted events",
     grade_brier = "Brier score", grade_probability = "Brier grade",
-    grade_matches = "Direction matches", grade_common_matches = "Common-outcome matches",
+    grade_matches = "Forecast matches", grade_common_matches = "Baseline matches",
     grade_direction = "Direction grade"
   ) |>
   gt::fmt_markdown(columns = grade_row_link) |>
@@ -1290,3 +1290,84 @@ decision_grades |>
 The first age-diversity row was the only one whose more likely outcome matched more often than the common-outcome rule. It still flagged only one of the three below-1994 years. The first historical-mean row flagged both years that fell below the mean, but it also gave high chances of a drop in two years that the later fit put above the mean. Those two confident misses help explain its higher Brier score despite five correct direction calls.
 
 Each grade describes four to seven fitted cases. The rows cover different outcomes, years and forecast horizons, and the comparisons all use estimates from the same later assessment fit.
+
+### Matched outcome-year comparison
+
+@tbl-matched-decision-rows compares each pair over the years covered by both rows. The first row was forecast closer to the outcome year. Each forecast keeps its own assessment, realized catch and benchmark. Matching the years gives both rows the same set of outcome years, while the information available at the time of each forecast still differs.
+
+```{r}
+#| label: tbl-matched-decision-rows
+#| tbl-cap: "First and second decision-table rows scored over the same fitted outcome years within each pair."
+
+score_matched_rows <- function(label, first, second, year, event,
+                               alternate_first = first$probability) {
+  matched <- dplyr::inner_join(
+    tibble::tibble(
+      outcome_year = first[[year]], first_event = first[[event]],
+      first_probability = first$probability, first_alternate = alternate_first,
+      first_match = first$direction_agreed
+    ),
+    tibble::tibble(
+      outcome_year = second[[year]], second_event = second[[event]],
+      second_probability = second$probability, second_match = second$direction_agreed
+    ),
+    by = "outcome_year", relationship = "one-to-one"
+  )
+  tibble::tibble(
+    pair = label,
+    years = sprintf("%d–%d", min(matched$outcome_year), max(matched$outcome_year)),
+    cases = nrow(matched),
+    event_disagreements = sum(matched$first_event != matched$second_event),
+    first_events = sum(matched$first_event),
+    second_events = sum(matched$second_event),
+    first_brier = brier_score(matched$first_probability, matched$first_event),
+    second_brier = brier_score(matched$second_probability, matched$second_event),
+    first_archive_brier = brier_score(matched$first_alternate, matched$first_event),
+    first_matches = sum(matched$first_match),
+    second_matches = sum(matched$second_match)
+  )
+}
+
+matched_decision_rows <- dplyr::bind_rows(
+  score_matched_rows("Biomass below historical mean", biomass, biomass_second,
+                     "ssb_year", "below_mean", biomass_archive),
+  score_matched_rows("Biomass below BMSY", bmsy_backtest, bmsy_second_backtest,
+                     "ssb_year", "below_bmsy", bmsy_archive_forecasts),
+  score_matched_rows("Age diversity below 1994", diversity_first_backtest, diversity_second_backtest,
+                     "outcome_year", "below_1994")
+)
+
+matched_decision_rows |>
+  dplyr::transmute(
+    matched_pair = pair,
+    matched_years = years,
+    matched_events = dplyr::if_else(
+      event_disagreements == 0,
+      sprintf("%d/%d", first_events, cases),
+      sprintf("%d/%d first, %d/%d second", first_events, cases, second_events, cases)
+    ),
+    matched_first_brier = first_brier,
+    matched_second_brier = second_brier,
+    matched_first_matches = sprintf("%d/%d", first_matches, cases),
+    matched_second_matches = sprintf("%d/%d", second_matches, cases)
+  ) |>
+  gt::gt() |>
+  gt::tab_spanner(label = "Brier score", columns = c(matched_first_brier, matched_second_brier)) |>
+  gt::tab_spanner(label = "Forecast matches", columns = c(matched_first_matches, matched_second_matches)) |>
+  gt::cols_label(
+    matched_pair = "Decision-table pair", matched_years = "Fitted years", matched_events = "Fitted events",
+    matched_first_brier = "First row", matched_second_brier = "Second row",
+    matched_first_matches = "First row", matched_second_matches = "Second row"
+  ) |>
+  gt::fmt_number(columns = c(matched_first_brier, matched_second_brier), decimals = 3) |>
+  gt::cols_align(
+    align = "center",
+    columns = c(matched_years, matched_events, matched_first_matches, matched_second_matches)
+  )
+```
+
+Both rows put each fitted outcome on the same side of their benchmarks in `r sum(matched_decision_rows$cases - matched_decision_rows$event_disagreements)` of `r sum(matched_decision_rows$cases)` comparisons. The historical-mean and BMSY comparisons therefore show how the forecasts performed when biomass stayed above the benchmark.
+
+- **Historical mean.** The second row had the lower Brier score even though the first row got one more direction right. The first row's 96.4% chance of below-mean biomass in 2023 was a confident miss, and it contributed most of that row's probability error.
+- **BMSY.** The direction counts tied. The second row had a slightly lower Brier score using the main 2024 table. With the alternate 2024 SAFE archive, the first row scores `r sprintf("%.3f", matched_decision_rows$first_archive_brier[2])` and edges ahead of the second row's `r sprintf("%.3f", matched_decision_rows$second_brier[2])`. That archive also lowers the first historical-mean score to `r sprintf("%.3f", matched_decision_rows$first_archive_brier[1])`, with the second row still ahead. [2024 SAFE archive, Table 38](https://files.npfmc.org/SAFE/2024/EBSpollock.pdf#page=96)
+- **Age diversity.** The first row had fewer wrong calls and a lower Brier score on the shared years. Both rows missed the 2023 drop below 1994. For the 2024 drop, the first row put the chance at 80.2% and the second at 11.6%.
