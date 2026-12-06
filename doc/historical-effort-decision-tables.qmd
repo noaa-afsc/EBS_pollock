@@ -77,7 +77,7 @@ interpolate <- function(grid, target_kt) {
 
 historical_scenarios <- function(rows) {
   tidyr::expand_grid(
-    assessment_year = 2018:2024,
+    assessment_year = as.integer(names(rows)),
     target_kt = c(1200, 1375, 1400)
   ) |>
     dplyr::rowwise() |>
@@ -97,7 +97,7 @@ historical_scenarios <- function(rows) {
 }
 
 realized_forecasts <- function(rows) {
-  tibble::tibble(assessment_year = 2018:2024, catch_year = assessment_year + 1L) |>
+  tibble::tibble(assessment_year = as.integer(names(rows)), catch_year = assessment_year + 1L) |>
     dplyr::left_join(annual_catch, by = c("catch_year" = "year")) |>
     dplyr::rowwise() |>
     dplyr::mutate(probability = interpolate(
@@ -368,14 +368,20 @@ bmsy_reference <- tibble::tibble(
   original_bmsy_kt = c(2280, 2147, 2257, 2220, 2674, 2689, 2310)
 )
 
-bmsy_backtest <- realized_forecasts(bmsy_rows) |>
-  dplyr::left_join(bmsy_reference, by = "assessment_year") |>
-  dplyr::mutate(
-    ssb_year = catch_year + 1L,
-    later_ssb_kt = unname(ssb_kt[as.character(ssb_year)]),
-    below_bmsy = later_ssb_kt < original_bmsy_kt,
-    direction_agreed = (probability > 0.5) == below_bmsy
-  )
+check_bmsy <- function(rows, years_after_catch) {
+  result <- realized_forecasts(rows) |>
+    dplyr::left_join(bmsy_reference, by = "assessment_year") |>
+    dplyr::mutate(
+      ssb_year = catch_year + years_after_catch,
+      later_ssb_kt = unname(ssb_kt[as.character(ssb_year)]),
+      below_bmsy = later_ssb_kt < original_bmsy_kt,
+      direction_agreed = (probability > 0.5) == below_bmsy
+    )
+  stopifnot(all(is.finite(result$later_ssb_kt)), all(is.finite(result$original_bmsy_kt)))
+  result
+}
+
+bmsy_backtest <- check_bmsy(bmsy_rows, years_after_catch = 1L)
 
 bmsy_hits <- sum(bmsy_backtest$direction_agreed)
 bmsy_brier <- brier_score(bmsy_backtest$probability, bmsy_backtest$below_bmsy)
@@ -414,6 +420,85 @@ All seven later biomass estimates were above their assessment's *B*~MSY~. The fo
 The Brier score was `r sprintf("%.3f", bmsy_brier)`. A constant 50% forecast scores `r sprintf("%.3f", bmsy_brier_constant)`, and a constant forecast of above-*B*~MSY~ biomass scores `r sprintf("%.3f", bmsy_brier_above)` in this sample. Substituting the archived 2024 forecast gives `r sprintf("%.0f%%", 100 * bmsy_archive_probability)` at realized catch, a Brier score of `r sprintf("%.3f", bmsy_archive_brier)`, and `r bmsy_archive_hits` of `r nrow(bmsy_backtest)` directional matches.
 
 This sample shows how the forecasts scored when biomass stayed above the historical benchmarks. Evaluating how well they anticipate below-threshold outcomes requires a sample that includes such outcomes. The scores use later model-estimated biomass and depend on the original catch scenarios and the fixed reference points used for scoring. The outcome estimates can also change with assessment vintage. For example, the 2021 assessment estimated that year's biomass at about 1,800 kt, below the 2019 benchmark of 2,147 kt. The 2026 fit estimates 2,619 kt for the same year. [2021 assessment](https://apps-afsc.fisheries.noaa.gov/refm/docs/2021/EBSPollock.pdf#page=32)
+
+
+### Second BMSY row
+
+The second row forecasts spawning biomass two years after the catch scenario, one year farther ahead than the first row. The 2018 assessment, for example, evaluates 2019 catch scenarios and forecasts 2021 biomass. The 2023 outcomes table labels the second row as 2025. Its definitions and archived model code identify 2026 as the outcome year. [2023 definitions](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2023/EBSPollock.pdf#page=85) · [Archived 2023 projection code](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2393-L2397)
+
+The fitted Model 26.0 biomass series ends in 2026. The 2024 assessment's second row targets 2027, which is a projection in that fit. This check therefore covers the 2018–2023 assessments and biomass years 2021–2026.
+
+@tbl-historical-bmsy-second shows the same three catch scenarios and interpolation brackets for the six assessments with a fitted outcome. The realized catch in this table is the assessment-year total. The original decision tables are linked in @tbl-historical-effort.
+
+```{r}
+#| label: tbl-historical-bmsy-second
+#| tbl-cap: "Probability that spawning biomass two years after the catch scenario is below BMSY."
+
+bmsy_second_rows <- list(
+  "2018" = c("1000" = 22, "1250" = 27, "1374" = 30, "1500" = 33),
+  "2019" = c("1000" = 19, "1250" = 25, "1387" = 28, "1500" = 31),
+  "2020" = c("1150" = 32, "1300" = 37, "1350" = 39, "1450" = 43),
+  "2021" = c("1000" = 50, "1150" = 57, "1300" = 64, "1375" = 68, "1450" = 71),
+  "2022" = c("1150" = 12, "1300" = 15, "1450" = 19),
+  "2023" = c("1150" = 25, "1260" = 28, "1300" = 30, "1450" = 35)
+)
+
+historical_scenarios(bmsy_second_rows) |>
+  dplyr::mutate(ssb_year = assessment_year + 3L) |>
+  dplyr::select(
+    second_bmsy_assessment = assessment_year, second_bmsy_assessment_catch_t = catch_t,
+    second_bmsy_target_year = ssb_year, second_bmsy_1200 = kt_1200,
+    second_bmsy_1375 = kt_1375, second_bmsy_1400 = kt_1400
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    second_bmsy_assessment = "Assessment year",
+    second_bmsy_assessment_catch_t = "Realized catch (t)",
+    second_bmsy_target_year = "Biomass year",
+    second_bmsy_1200 = "1,200 kt", second_bmsy_1375 = "1,375 kt",
+    second_bmsy_1400 = "1,400 kt"
+  ) |>
+  gt::fmt_integer(columns = second_bmsy_assessment_catch_t) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(second_bmsy_1200, second_bmsy_1375, second_bmsy_1400))
+  )
+```
+
+@tbl-retrospective-bmsy-second uses the original assessment's *B*~MSY~ estimate and the later fitted biomass for the target year. The forecast is interpolated at realized catch in the first projection year. The original projections carry the fishing mortality implied by that catch forward, so the assessment's assumptions about subsequent fishing and stock dynamics also affect this longer-horizon forecast.
+
+```{r}
+#| label: tbl-retrospective-bmsy-second
+#| tbl-cap: "Second below-BMSY row at realized first-year catches and the later Model 26.0 biomass estimates."
+
+bmsy_second_backtest <- check_bmsy(bmsy_second_rows, years_after_catch = 2L)
+bmsy_second_hits <- sum(bmsy_second_backtest$direction_agreed)
+bmsy_second_brier <- brier_score(bmsy_second_backtest$probability, bmsy_second_backtest$below_bmsy)
+bmsy_second_brier_constant <- brier_score(0.5, bmsy_second_backtest$below_bmsy)
+bmsy_second_brier_above <- brier_score(0, bmsy_second_backtest$below_bmsy)
+
+bmsy_second_backtest |>
+  dplyr::mutate(second_bmsy_outcome = dplyr::if_else(below_bmsy, "Yes", "No")) |>
+  dplyr::select(
+    scored_second_bmsy_year = ssb_year, second_bmsy_catch_year = catch_year,
+    second_bmsy_catch_t = catch_t, second_bmsy_forecast = probability,
+    second_later_ssb_kt = later_ssb_kt, second_original_bmsy_kt = original_bmsy_kt,
+    second_bmsy_outcome
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    scored_second_bmsy_year = "Biomass year", second_bmsy_catch_year = "Catch year",
+    second_bmsy_catch_t = "Realized catch (t)", second_bmsy_forecast = "Forecast chance below BMSY",
+    second_later_ssb_kt = "Later biomass (kt)", second_original_bmsy_kt = "Historical BMSY (kt)",
+    second_bmsy_outcome = "Below BMSY?"
+  ) |>
+  gt::fmt_integer(columns = c(second_bmsy_catch_t, second_later_ssb_kt, second_original_bmsy_kt)) |>
+  gt::fmt_percent(columns = second_bmsy_forecast, decimals = 1)
+```
+
+All six later biomass estimates exceed their historical *B*~MSY~ benchmarks. The forecasts favored that outcome in `r bmsy_second_hits` of `r nrow(bmsy_second_backtest)` cases. The 2021 assessment assigned a 54.9% chance of below-benchmark biomass in 2024. The later fit estimates 3,526 kt for that year against a benchmark of 2,220 kt.
+
+The Brier score was `r sprintf("%.3f", bmsy_second_brier)`, compared with `r sprintf("%.3f", bmsy_second_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", bmsy_second_brier_above)` for always forecasting above *B*~MSY~. The absence of below-benchmark outcomes in the common fit limits the check to years estimated above the threshold.
 
 ## Fishing mortality above FMSY
 

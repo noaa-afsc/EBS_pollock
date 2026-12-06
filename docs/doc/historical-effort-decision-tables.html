@@ -4315,6 +4315,7 @@ border-radius: 5px;
   <li><a href="#forecast-and-benchmark" id="toc-forecast-and-benchmark" class="nav-link" data-scroll-target="#forecast-and-benchmark">Forecast and benchmark</a></li>
   <li><a href="#historical-decision-tables-2" id="toc-historical-decision-tables-2" class="nav-link" data-scroll-target="#historical-decision-tables-2">Historical decision tables</a></li>
   <li><a href="#retrospective-check-2" id="toc-retrospective-check-2" class="nav-link" data-scroll-target="#retrospective-check-2">Retrospective check</a></li>
+  <li><a href="#second-bmsy-row" id="toc-second-bmsy-row" class="nav-link" data-scroll-target="#second-bmsy-row">Second BMSY row</a></li>
   </ul></li>
   <li><a href="#fishing-mortality-above-fmsy" id="toc-fishing-mortality-above-fmsy" class="nav-link" data-scroll-target="#fishing-mortality-above-fmsy">Fishing mortality above FMSY</a>
   <ul class="collapse">
@@ -4418,7 +4419,7 @@ border-radius: 5px;
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>historical_scenarios <span class="ot">&lt;-</span> <span class="cf">function</span>(rows) {</span>
 <span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">expand_grid</span>(</span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">assessment_year =</span> <span class="dv">2018</span><span class="sc">:</span><span class="dv">2024</span>,</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">assessment_year =</span> <span class="fu">as.integer</span>(<span class="fu">names</span>(rows)),</span>
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">target_kt =</span> <span class="fu">c</span>(<span class="dv">1200</span>, <span class="dv">1375</span>, <span class="dv">1400</span>)</span>
 <span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
 <span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
@@ -4438,7 +4439,7 @@ border-radius: 5px;
 <span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>realized_forecasts <span class="ot">&lt;-</span> <span class="cf">function</span>(rows) {</span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">assessment_year =</span> <span class="dv">2018</span><span class="sc">:</span><span class="dv">2024</span>, <span class="at">catch_year =</span> assessment_year <span class="sc">+</span> <span class="dv">1</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">assessment_year =</span> <span class="fu">as.integer</span>(<span class="fu">names</span>(rows)), <span class="at">catch_year =</span> assessment_year <span class="sc">+</span> <span class="dv">1</span>L) <span class="sc">|&gt;</span></span>
 <span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">left_join</span>(annual_catch, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;catch_year&quot;</span> <span class="ot">=</span> <span class="st">&quot;year&quot;</span>)) <span class="sc">|&gt;</span></span>
 <span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
 <span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">probability =</span> <span class="fu">interpolate</span>(</span>
@@ -4478,20 +4479,20 @@ Table 1: Probability of higher theoretical fishing effort in the next year, con
 </figcaption>
 <div aria-describedby="tbl-historical-effort-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="ofgnjkqcsp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#ofgnjkqcsp table {
+<div id="tpnrmpburr" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#tpnrmpburr table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#ofgnjkqcsp thead, #ofgnjkqcsp tbody, #ofgnjkqcsp tfoot, #ofgnjkqcsp tr, #ofgnjkqcsp td, #ofgnjkqcsp th {
+#tpnrmpburr thead, #tpnrmpburr tbody, #tpnrmpburr tfoot, #tpnrmpburr tr, #tpnrmpburr td, #tpnrmpburr th {
 border-style: none;
 }
-#ofgnjkqcsp p {
+#tpnrmpburr p {
 margin: 0;
 padding: 0;
 }
-#ofgnjkqcsp .gt_table {
+#tpnrmpburr .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -4516,11 +4517,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_caption {
+#tpnrmpburr .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#ofgnjkqcsp .gt_title {
+#tpnrmpburr .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -4531,7 +4532,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#ofgnjkqcsp .gt_subtitle {
+#tpnrmpburr .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -4542,7 +4543,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#ofgnjkqcsp .gt_heading {
+#tpnrmpburr .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -4553,12 +4554,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_bottom_border {
+#tpnrmpburr .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_col_headings {
+#tpnrmpburr .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -4572,7 +4573,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_col_heading {
+#tpnrmpburr .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4591,7 +4592,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#ofgnjkqcsp .gt_column_spanner_outer {
+#tpnrmpburr .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4602,13 +4603,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#ofgnjkqcsp .gt_column_spanner_outer:first-child {
+#tpnrmpburr .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#ofgnjkqcsp .gt_column_spanner_outer:last-child {
+#tpnrmpburr .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#ofgnjkqcsp .gt_column_spanner {
+#tpnrmpburr .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -4619,10 +4620,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#ofgnjkqcsp .gt_spanner_row {
+#tpnrmpburr .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#ofgnjkqcsp .gt_group_heading {
+#tpnrmpburr .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4647,7 +4648,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#ofgnjkqcsp .gt_empty_group_heading {
+#tpnrmpburr .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -4661,13 +4662,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#ofgnjkqcsp .gt_from_md > :first-child {
+#tpnrmpburr .gt_from_md > :first-child {
 margin-top: 0;
 }
-#ofgnjkqcsp .gt_from_md > :last-child {
+#tpnrmpburr .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#ofgnjkqcsp .gt_row {
+#tpnrmpburr .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4685,7 +4686,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#ofgnjkqcsp .gt_stub {
+#tpnrmpburr .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4697,7 +4698,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#ofgnjkqcsp .gt_stub_row_group {
+#tpnrmpburr .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -4710,13 +4711,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#ofgnjkqcsp .gt_row_group_first td {
+#tpnrmpburr .gt_row_group_first td {
 border-top-width: 2px;
 }
-#ofgnjkqcsp .gt_row_group_first th {
+#tpnrmpburr .gt_row_group_first th {
 border-top-width: 2px;
 }
-#ofgnjkqcsp .gt_summary_row {
+#tpnrmpburr .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -4725,14 +4726,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#ofgnjkqcsp .gt_first_summary_row {
+#tpnrmpburr .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_first_summary_row.thick {
+#tpnrmpburr .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#ofgnjkqcsp .gt_last_summary_row {
+#tpnrmpburr .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4741,7 +4742,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_grand_summary_row {
+#tpnrmpburr .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -4750,7 +4751,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#ofgnjkqcsp .gt_first_grand_summary_row {
+#tpnrmpburr .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4759,7 +4760,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_last_grand_summary_row_top {
+#tpnrmpburr .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -4768,10 +4769,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_striped {
+#tpnrmpburr .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#ofgnjkqcsp .gt_table_body {
+#tpnrmpburr .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -4779,7 +4780,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_footnotes {
+#tpnrmpburr .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -4792,7 +4793,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_footnote {
+#tpnrmpburr .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -4800,7 +4801,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#ofgnjkqcsp .gt_sourcenotes {
+#tpnrmpburr .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -4813,64 +4814,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#ofgnjkqcsp .gt_sourcenote {
+#tpnrmpburr .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#ofgnjkqcsp .gt_left {
+#tpnrmpburr .gt_left {
 text-align: left;
 }
-#ofgnjkqcsp .gt_center {
+#tpnrmpburr .gt_center {
 text-align: center;
 }
-#ofgnjkqcsp .gt_right {
+#tpnrmpburr .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#ofgnjkqcsp .gt_font_normal {
+#tpnrmpburr .gt_font_normal {
 font-weight: normal;
 }
-#ofgnjkqcsp .gt_font_bold {
+#tpnrmpburr .gt_font_bold {
 font-weight: bold;
 }
-#ofgnjkqcsp .gt_font_italic {
+#tpnrmpburr .gt_font_italic {
 font-style: italic;
 }
-#ofgnjkqcsp .gt_super {
+#tpnrmpburr .gt_super {
 font-size: 65%;
 }
-#ofgnjkqcsp .gt_footnote_marks {
+#tpnrmpburr .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#ofgnjkqcsp .gt_asterisk {
+#tpnrmpburr .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#ofgnjkqcsp .gt_indent_1 {
+#tpnrmpburr .gt_indent_1 {
 text-indent: 5px;
 }
-#ofgnjkqcsp .gt_indent_2 {
+#tpnrmpburr .gt_indent_2 {
 text-indent: 10px;
 }
-#ofgnjkqcsp .gt_indent_3 {
+#tpnrmpburr .gt_indent_3 {
 text-indent: 15px;
 }
-#ofgnjkqcsp .gt_indent_4 {
+#tpnrmpburr .gt_indent_4 {
 text-indent: 20px;
 }
-#ofgnjkqcsp .gt_indent_5 {
+#tpnrmpburr .gt_indent_5 {
 text-indent: 25px;
 }
-#ofgnjkqcsp .katex-display {
+#tpnrmpburr .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#ofgnjkqcsp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#tpnrmpburr div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -5013,20 +5014,20 @@ Table 2: Historical forecasts at realized next-year catches and subsequent chan
 </figcaption>
 <div aria-describedby="tbl-retrospective-effort-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="bfsuvorumq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#bfsuvorumq table {
+<div id="dxkuzkvblx" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#dxkuzkvblx table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#bfsuvorumq thead, #bfsuvorumq tbody, #bfsuvorumq tfoot, #bfsuvorumq tr, #bfsuvorumq td, #bfsuvorumq th {
+#dxkuzkvblx thead, #dxkuzkvblx tbody, #dxkuzkvblx tfoot, #dxkuzkvblx tr, #dxkuzkvblx td, #dxkuzkvblx th {
 border-style: none;
 }
-#bfsuvorumq p {
+#dxkuzkvblx p {
 margin: 0;
 padding: 0;
 }
-#bfsuvorumq .gt_table {
+#dxkuzkvblx .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -5051,11 +5052,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#bfsuvorumq .gt_caption {
+#dxkuzkvblx .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#bfsuvorumq .gt_title {
+#dxkuzkvblx .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -5066,7 +5067,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#bfsuvorumq .gt_subtitle {
+#dxkuzkvblx .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -5077,7 +5078,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#bfsuvorumq .gt_heading {
+#dxkuzkvblx .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -5088,12 +5089,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#bfsuvorumq .gt_bottom_border {
+#dxkuzkvblx .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#bfsuvorumq .gt_col_headings {
+#dxkuzkvblx .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -5107,7 +5108,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#bfsuvorumq .gt_col_heading {
+#dxkuzkvblx .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -5126,7 +5127,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#bfsuvorumq .gt_column_spanner_outer {
+#dxkuzkvblx .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -5137,13 +5138,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#bfsuvorumq .gt_column_spanner_outer:first-child {
+#dxkuzkvblx .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#bfsuvorumq .gt_column_spanner_outer:last-child {
+#dxkuzkvblx .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#bfsuvorumq .gt_column_spanner {
+#dxkuzkvblx .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -5154,10 +5155,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#bfsuvorumq .gt_spanner_row {
+#dxkuzkvblx .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#bfsuvorumq .gt_group_heading {
+#dxkuzkvblx .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5182,7 +5183,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#bfsuvorumq .gt_empty_group_heading {
+#dxkuzkvblx .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -5196,13 +5197,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#bfsuvorumq .gt_from_md > :first-child {
+#dxkuzkvblx .gt_from_md > :first-child {
 margin-top: 0;
 }
-#bfsuvorumq .gt_from_md > :last-child {
+#dxkuzkvblx .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#bfsuvorumq .gt_row {
+#dxkuzkvblx .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5220,7 +5221,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#bfsuvorumq .gt_stub {
+#dxkuzkvblx .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -5232,7 +5233,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#bfsuvorumq .gt_stub_row_group {
+#dxkuzkvblx .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -5245,13 +5246,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#bfsuvorumq .gt_row_group_first td {
+#dxkuzkvblx .gt_row_group_first td {
 border-top-width: 2px;
 }
-#bfsuvorumq .gt_row_group_first th {
+#dxkuzkvblx .gt_row_group_first th {
 border-top-width: 2px;
 }
-#bfsuvorumq .gt_summary_row {
+#dxkuzkvblx .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -5260,14 +5261,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#bfsuvorumq .gt_first_summary_row {
+#dxkuzkvblx .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#bfsuvorumq .gt_first_summary_row.thick {
+#dxkuzkvblx .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#bfsuvorumq .gt_last_summary_row {
+#dxkuzkvblx .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5276,7 +5277,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#bfsuvorumq .gt_grand_summary_row {
+#dxkuzkvblx .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -5285,7 +5286,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#bfsuvorumq .gt_first_grand_summary_row {
+#dxkuzkvblx .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5294,7 +5295,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#bfsuvorumq .gt_last_grand_summary_row_top {
+#dxkuzkvblx .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5303,10 +5304,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#bfsuvorumq .gt_striped {
+#dxkuzkvblx .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#bfsuvorumq .gt_table_body {
+#dxkuzkvblx .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -5314,7 +5315,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#bfsuvorumq .gt_footnotes {
+#dxkuzkvblx .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -5327,7 +5328,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#bfsuvorumq .gt_footnote {
+#dxkuzkvblx .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -5335,7 +5336,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#bfsuvorumq .gt_sourcenotes {
+#dxkuzkvblx .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -5348,64 +5349,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#bfsuvorumq .gt_sourcenote {
+#dxkuzkvblx .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#bfsuvorumq .gt_left {
+#dxkuzkvblx .gt_left {
 text-align: left;
 }
-#bfsuvorumq .gt_center {
+#dxkuzkvblx .gt_center {
 text-align: center;
 }
-#bfsuvorumq .gt_right {
+#dxkuzkvblx .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#bfsuvorumq .gt_font_normal {
+#dxkuzkvblx .gt_font_normal {
 font-weight: normal;
 }
-#bfsuvorumq .gt_font_bold {
+#dxkuzkvblx .gt_font_bold {
 font-weight: bold;
 }
-#bfsuvorumq .gt_font_italic {
+#dxkuzkvblx .gt_font_italic {
 font-style: italic;
 }
-#bfsuvorumq .gt_super {
+#dxkuzkvblx .gt_super {
 font-size: 65%;
 }
-#bfsuvorumq .gt_footnote_marks {
+#dxkuzkvblx .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#bfsuvorumq .gt_asterisk {
+#dxkuzkvblx .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#bfsuvorumq .gt_indent_1 {
+#dxkuzkvblx .gt_indent_1 {
 text-indent: 5px;
 }
-#bfsuvorumq .gt_indent_2 {
+#dxkuzkvblx .gt_indent_2 {
 text-indent: 10px;
 }
-#bfsuvorumq .gt_indent_3 {
+#dxkuzkvblx .gt_indent_3 {
 text-indent: 15px;
 }
-#bfsuvorumq .gt_indent_4 {
+#dxkuzkvblx .gt_indent_4 {
 text-indent: 20px;
 }
-#bfsuvorumq .gt_indent_5 {
+#dxkuzkvblx .gt_indent_5 {
 text-indent: 25px;
 }
-#bfsuvorumq .katex-display {
+#dxkuzkvblx .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#bfsuvorumq div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#dxkuzkvblx div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -5524,20 +5525,20 @@ Table 3: Probability that spawning biomass in the year after the catch scenario
 </figcaption>
 <div aria-describedby="tbl-historical-biomass-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="muubxiaoyc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#muubxiaoyc table {
+<div id="oejvwflusc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#oejvwflusc table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#muubxiaoyc thead, #muubxiaoyc tbody, #muubxiaoyc tfoot, #muubxiaoyc tr, #muubxiaoyc td, #muubxiaoyc th {
+#oejvwflusc thead, #oejvwflusc tbody, #oejvwflusc tfoot, #oejvwflusc tr, #oejvwflusc td, #oejvwflusc th {
 border-style: none;
 }
-#muubxiaoyc p {
+#oejvwflusc p {
 margin: 0;
 padding: 0;
 }
-#muubxiaoyc .gt_table {
+#oejvwflusc .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -5562,11 +5563,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#muubxiaoyc .gt_caption {
+#oejvwflusc .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#muubxiaoyc .gt_title {
+#oejvwflusc .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -5577,7 +5578,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#muubxiaoyc .gt_subtitle {
+#oejvwflusc .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -5588,7 +5589,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#muubxiaoyc .gt_heading {
+#oejvwflusc .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -5599,12 +5600,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#muubxiaoyc .gt_bottom_border {
+#oejvwflusc .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#muubxiaoyc .gt_col_headings {
+#oejvwflusc .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -5618,7 +5619,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#muubxiaoyc .gt_col_heading {
+#oejvwflusc .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -5637,7 +5638,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#muubxiaoyc .gt_column_spanner_outer {
+#oejvwflusc .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -5648,13 +5649,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#muubxiaoyc .gt_column_spanner_outer:first-child {
+#oejvwflusc .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#muubxiaoyc .gt_column_spanner_outer:last-child {
+#oejvwflusc .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#muubxiaoyc .gt_column_spanner {
+#oejvwflusc .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -5665,10 +5666,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#muubxiaoyc .gt_spanner_row {
+#oejvwflusc .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#muubxiaoyc .gt_group_heading {
+#oejvwflusc .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5693,7 +5694,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#muubxiaoyc .gt_empty_group_heading {
+#oejvwflusc .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -5707,13 +5708,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#muubxiaoyc .gt_from_md > :first-child {
+#oejvwflusc .gt_from_md > :first-child {
 margin-top: 0;
 }
-#muubxiaoyc .gt_from_md > :last-child {
+#oejvwflusc .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#muubxiaoyc .gt_row {
+#oejvwflusc .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5731,7 +5732,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#muubxiaoyc .gt_stub {
+#oejvwflusc .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -5743,7 +5744,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#muubxiaoyc .gt_stub_row_group {
+#oejvwflusc .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -5756,13 +5757,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#muubxiaoyc .gt_row_group_first td {
+#oejvwflusc .gt_row_group_first td {
 border-top-width: 2px;
 }
-#muubxiaoyc .gt_row_group_first th {
+#oejvwflusc .gt_row_group_first th {
 border-top-width: 2px;
 }
-#muubxiaoyc .gt_summary_row {
+#oejvwflusc .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -5771,14 +5772,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#muubxiaoyc .gt_first_summary_row {
+#oejvwflusc .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#muubxiaoyc .gt_first_summary_row.thick {
+#oejvwflusc .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#muubxiaoyc .gt_last_summary_row {
+#oejvwflusc .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5787,7 +5788,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#muubxiaoyc .gt_grand_summary_row {
+#oejvwflusc .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -5796,7 +5797,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#muubxiaoyc .gt_first_grand_summary_row {
+#oejvwflusc .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5805,7 +5806,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#muubxiaoyc .gt_last_grand_summary_row_top {
+#oejvwflusc .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -5814,10 +5815,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#muubxiaoyc .gt_striped {
+#oejvwflusc .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#muubxiaoyc .gt_table_body {
+#oejvwflusc .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -5825,7 +5826,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#muubxiaoyc .gt_footnotes {
+#oejvwflusc .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -5838,7 +5839,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#muubxiaoyc .gt_footnote {
+#oejvwflusc .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -5846,7 +5847,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#muubxiaoyc .gt_sourcenotes {
+#oejvwflusc .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -5859,64 +5860,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#muubxiaoyc .gt_sourcenote {
+#oejvwflusc .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#muubxiaoyc .gt_left {
+#oejvwflusc .gt_left {
 text-align: left;
 }
-#muubxiaoyc .gt_center {
+#oejvwflusc .gt_center {
 text-align: center;
 }
-#muubxiaoyc .gt_right {
+#oejvwflusc .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#muubxiaoyc .gt_font_normal {
+#oejvwflusc .gt_font_normal {
 font-weight: normal;
 }
-#muubxiaoyc .gt_font_bold {
+#oejvwflusc .gt_font_bold {
 font-weight: bold;
 }
-#muubxiaoyc .gt_font_italic {
+#oejvwflusc .gt_font_italic {
 font-style: italic;
 }
-#muubxiaoyc .gt_super {
+#oejvwflusc .gt_super {
 font-size: 65%;
 }
-#muubxiaoyc .gt_footnote_marks {
+#oejvwflusc .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#muubxiaoyc .gt_asterisk {
+#oejvwflusc .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#muubxiaoyc .gt_indent_1 {
+#oejvwflusc .gt_indent_1 {
 text-indent: 5px;
 }
-#muubxiaoyc .gt_indent_2 {
+#oejvwflusc .gt_indent_2 {
 text-indent: 10px;
 }
-#muubxiaoyc .gt_indent_3 {
+#oejvwflusc .gt_indent_3 {
 text-indent: 15px;
 }
-#muubxiaoyc .gt_indent_4 {
+#oejvwflusc .gt_indent_4 {
 text-indent: 20px;
 }
-#muubxiaoyc .gt_indent_5 {
+#oejvwflusc .gt_indent_5 {
 text-indent: 25px;
 }
-#muubxiaoyc .katex-display {
+#oejvwflusc .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#muubxiaoyc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#oejvwflusc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -6063,20 +6064,20 @@ Table 4: Historical forecasts at realized catches and the corresponding below-m
 </figcaption>
 <div aria-describedby="tbl-retrospective-biomass-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="nqmqlwvnbj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#nqmqlwvnbj table {
+<div id="lbpybmumoe" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#lbpybmumoe table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#nqmqlwvnbj thead, #nqmqlwvnbj tbody, #nqmqlwvnbj tfoot, #nqmqlwvnbj tr, #nqmqlwvnbj td, #nqmqlwvnbj th {
+#lbpybmumoe thead, #lbpybmumoe tbody, #lbpybmumoe tfoot, #lbpybmumoe tr, #lbpybmumoe td, #lbpybmumoe th {
 border-style: none;
 }
-#nqmqlwvnbj p {
+#lbpybmumoe p {
 margin: 0;
 padding: 0;
 }
-#nqmqlwvnbj .gt_table {
+#lbpybmumoe .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -6101,11 +6102,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_caption {
+#lbpybmumoe .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#nqmqlwvnbj .gt_title {
+#lbpybmumoe .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -6116,7 +6117,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#nqmqlwvnbj .gt_subtitle {
+#lbpybmumoe .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -6127,7 +6128,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#nqmqlwvnbj .gt_heading {
+#lbpybmumoe .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -6138,12 +6139,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_bottom_border {
+#lbpybmumoe .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_col_headings {
+#lbpybmumoe .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -6157,7 +6158,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_col_heading {
+#lbpybmumoe .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6176,7 +6177,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#nqmqlwvnbj .gt_column_spanner_outer {
+#lbpybmumoe .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6187,13 +6188,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#nqmqlwvnbj .gt_column_spanner_outer:first-child {
+#lbpybmumoe .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#nqmqlwvnbj .gt_column_spanner_outer:last-child {
+#lbpybmumoe .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#nqmqlwvnbj .gt_column_spanner {
+#lbpybmumoe .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -6204,10 +6205,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#nqmqlwvnbj .gt_spanner_row {
+#lbpybmumoe .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#nqmqlwvnbj .gt_group_heading {
+#lbpybmumoe .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6232,7 +6233,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#nqmqlwvnbj .gt_empty_group_heading {
+#lbpybmumoe .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -6246,13 +6247,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#nqmqlwvnbj .gt_from_md > :first-child {
+#lbpybmumoe .gt_from_md > :first-child {
 margin-top: 0;
 }
-#nqmqlwvnbj .gt_from_md > :last-child {
+#lbpybmumoe .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#nqmqlwvnbj .gt_row {
+#lbpybmumoe .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6270,7 +6271,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#nqmqlwvnbj .gt_stub {
+#lbpybmumoe .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6282,7 +6283,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nqmqlwvnbj .gt_stub_row_group {
+#lbpybmumoe .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6295,13 +6296,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#nqmqlwvnbj .gt_row_group_first td {
+#lbpybmumoe .gt_row_group_first td {
 border-top-width: 2px;
 }
-#nqmqlwvnbj .gt_row_group_first th {
+#lbpybmumoe .gt_row_group_first th {
 border-top-width: 2px;
 }
-#nqmqlwvnbj .gt_summary_row {
+#lbpybmumoe .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -6310,14 +6311,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nqmqlwvnbj .gt_first_summary_row {
+#lbpybmumoe .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_first_summary_row.thick {
+#lbpybmumoe .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#nqmqlwvnbj .gt_last_summary_row {
+#lbpybmumoe .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6326,7 +6327,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_grand_summary_row {
+#lbpybmumoe .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -6335,7 +6336,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nqmqlwvnbj .gt_first_grand_summary_row {
+#lbpybmumoe .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6344,7 +6345,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_last_grand_summary_row_top {
+#lbpybmumoe .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6353,10 +6354,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_striped {
+#lbpybmumoe .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#nqmqlwvnbj .gt_table_body {
+#lbpybmumoe .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -6364,7 +6365,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_footnotes {
+#lbpybmumoe .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -6377,7 +6378,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_footnote {
+#lbpybmumoe .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -6385,7 +6386,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nqmqlwvnbj .gt_sourcenotes {
+#lbpybmumoe .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -6398,64 +6399,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#nqmqlwvnbj .gt_sourcenote {
+#lbpybmumoe .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nqmqlwvnbj .gt_left {
+#lbpybmumoe .gt_left {
 text-align: left;
 }
-#nqmqlwvnbj .gt_center {
+#lbpybmumoe .gt_center {
 text-align: center;
 }
-#nqmqlwvnbj .gt_right {
+#lbpybmumoe .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#nqmqlwvnbj .gt_font_normal {
+#lbpybmumoe .gt_font_normal {
 font-weight: normal;
 }
-#nqmqlwvnbj .gt_font_bold {
+#lbpybmumoe .gt_font_bold {
 font-weight: bold;
 }
-#nqmqlwvnbj .gt_font_italic {
+#lbpybmumoe .gt_font_italic {
 font-style: italic;
 }
-#nqmqlwvnbj .gt_super {
+#lbpybmumoe .gt_super {
 font-size: 65%;
 }
-#nqmqlwvnbj .gt_footnote_marks {
+#lbpybmumoe .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#nqmqlwvnbj .gt_asterisk {
+#lbpybmumoe .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#nqmqlwvnbj .gt_indent_1 {
+#lbpybmumoe .gt_indent_1 {
 text-indent: 5px;
 }
-#nqmqlwvnbj .gt_indent_2 {
+#lbpybmumoe .gt_indent_2 {
 text-indent: 10px;
 }
-#nqmqlwvnbj .gt_indent_3 {
+#lbpybmumoe .gt_indent_3 {
 text-indent: 15px;
 }
-#nqmqlwvnbj .gt_indent_4 {
+#lbpybmumoe .gt_indent_4 {
 text-indent: 20px;
 }
-#nqmqlwvnbj .gt_indent_5 {
+#lbpybmumoe .gt_indent_5 {
 text-indent: 25px;
 }
-#nqmqlwvnbj .katex-display {
+#lbpybmumoe .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#nqmqlwvnbj div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#lbpybmumoe div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -6591,20 +6592,20 @@ Table 5: Probability that spawning biomass in the year after the catch scenario
 </figcaption>
 <div aria-describedby="tbl-historical-bmsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="txyxwmnvrh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#txyxwmnvrh table {
+<div id="ysoxskipnb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ysoxskipnb table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#txyxwmnvrh thead, #txyxwmnvrh tbody, #txyxwmnvrh tfoot, #txyxwmnvrh tr, #txyxwmnvrh td, #txyxwmnvrh th {
+#ysoxskipnb thead, #ysoxskipnb tbody, #ysoxskipnb tfoot, #ysoxskipnb tr, #ysoxskipnb td, #ysoxskipnb th {
 border-style: none;
 }
-#txyxwmnvrh p {
+#ysoxskipnb p {
 margin: 0;
 padding: 0;
 }
-#txyxwmnvrh .gt_table {
+#ysoxskipnb .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -6629,11 +6630,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_caption {
+#ysoxskipnb .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#txyxwmnvrh .gt_title {
+#ysoxskipnb .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -6644,7 +6645,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#txyxwmnvrh .gt_subtitle {
+#ysoxskipnb .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -6655,7 +6656,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#txyxwmnvrh .gt_heading {
+#ysoxskipnb .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -6666,12 +6667,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_bottom_border {
+#ysoxskipnb .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_col_headings {
+#ysoxskipnb .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -6685,7 +6686,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_col_heading {
+#ysoxskipnb .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6704,7 +6705,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#txyxwmnvrh .gt_column_spanner_outer {
+#ysoxskipnb .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6715,13 +6716,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#txyxwmnvrh .gt_column_spanner_outer:first-child {
+#ysoxskipnb .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#txyxwmnvrh .gt_column_spanner_outer:last-child {
+#ysoxskipnb .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#txyxwmnvrh .gt_column_spanner {
+#ysoxskipnb .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -6732,10 +6733,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#txyxwmnvrh .gt_spanner_row {
+#ysoxskipnb .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#txyxwmnvrh .gt_group_heading {
+#ysoxskipnb .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6760,7 +6761,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#txyxwmnvrh .gt_empty_group_heading {
+#ysoxskipnb .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -6774,13 +6775,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#txyxwmnvrh .gt_from_md > :first-child {
+#ysoxskipnb .gt_from_md > :first-child {
 margin-top: 0;
 }
-#txyxwmnvrh .gt_from_md > :last-child {
+#ysoxskipnb .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#txyxwmnvrh .gt_row {
+#ysoxskipnb .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6798,7 +6799,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#txyxwmnvrh .gt_stub {
+#ysoxskipnb .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6810,7 +6811,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#txyxwmnvrh .gt_stub_row_group {
+#ysoxskipnb .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -6823,13 +6824,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#txyxwmnvrh .gt_row_group_first td {
+#ysoxskipnb .gt_row_group_first td {
 border-top-width: 2px;
 }
-#txyxwmnvrh .gt_row_group_first th {
+#ysoxskipnb .gt_row_group_first th {
 border-top-width: 2px;
 }
-#txyxwmnvrh .gt_summary_row {
+#ysoxskipnb .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -6838,14 +6839,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#txyxwmnvrh .gt_first_summary_row {
+#ysoxskipnb .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_first_summary_row.thick {
+#ysoxskipnb .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#txyxwmnvrh .gt_last_summary_row {
+#ysoxskipnb .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6854,7 +6855,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_grand_summary_row {
+#ysoxskipnb .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -6863,7 +6864,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#txyxwmnvrh .gt_first_grand_summary_row {
+#ysoxskipnb .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6872,7 +6873,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_last_grand_summary_row_top {
+#ysoxskipnb .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -6881,10 +6882,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_striped {
+#ysoxskipnb .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#txyxwmnvrh .gt_table_body {
+#ysoxskipnb .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -6892,7 +6893,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_footnotes {
+#ysoxskipnb .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -6905,7 +6906,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_footnote {
+#ysoxskipnb .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -6913,7 +6914,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#txyxwmnvrh .gt_sourcenotes {
+#ysoxskipnb .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -6926,64 +6927,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#txyxwmnvrh .gt_sourcenote {
+#ysoxskipnb .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#txyxwmnvrh .gt_left {
+#ysoxskipnb .gt_left {
 text-align: left;
 }
-#txyxwmnvrh .gt_center {
+#ysoxskipnb .gt_center {
 text-align: center;
 }
-#txyxwmnvrh .gt_right {
+#ysoxskipnb .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#txyxwmnvrh .gt_font_normal {
+#ysoxskipnb .gt_font_normal {
 font-weight: normal;
 }
-#txyxwmnvrh .gt_font_bold {
+#ysoxskipnb .gt_font_bold {
 font-weight: bold;
 }
-#txyxwmnvrh .gt_font_italic {
+#ysoxskipnb .gt_font_italic {
 font-style: italic;
 }
-#txyxwmnvrh .gt_super {
+#ysoxskipnb .gt_super {
 font-size: 65%;
 }
-#txyxwmnvrh .gt_footnote_marks {
+#ysoxskipnb .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#txyxwmnvrh .gt_asterisk {
+#ysoxskipnb .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#txyxwmnvrh .gt_indent_1 {
+#ysoxskipnb .gt_indent_1 {
 text-indent: 5px;
 }
-#txyxwmnvrh .gt_indent_2 {
+#ysoxskipnb .gt_indent_2 {
 text-indent: 10px;
 }
-#txyxwmnvrh .gt_indent_3 {
+#ysoxskipnb .gt_indent_3 {
 text-indent: 15px;
 }
-#txyxwmnvrh .gt_indent_4 {
+#ysoxskipnb .gt_indent_4 {
 text-indent: 20px;
 }
-#txyxwmnvrh .gt_indent_5 {
+#ysoxskipnb .gt_indent_5 {
 text-indent: 25px;
 }
-#txyxwmnvrh .katex-display {
+#ysoxskipnb .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#txyxwmnvrh div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#ysoxskipnb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -7078,45 +7079,51 @@ height: 0px !important;
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">original_bmsy_kt =</span> <span class="fu">c</span>(<span class="dv">2280</span>, <span class="dv">2147</span>, <span class="dv">2257</span>, <span class="dv">2220</span>, <span class="dv">2674</span>, <span class="dv">2689</span>, <span class="dv">2310</span>)</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>bmsy_backtest <span class="ot">&lt;-</span> <span class="fu">realized_forecasts</span>(bmsy_rows) <span class="sc">|&gt;</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(bmsy_reference, <span class="at">by =</span> <span class="st">&quot;assessment_year&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">ssb_year =</span> catch_year <span class="sc">+</span> <span class="dv">1</span>L,</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">later_ssb_kt =</span> <span class="fu">unname</span>(ssb_kt[<span class="fu">as.character</span>(ssb_year)]),</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">below_bmsy =</span> later_ssb_kt <span class="sc">&lt;</span> original_bmsy_kt,</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">direction_agreed =</span> (probability <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">==</span> below_bmsy</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>bmsy_hits <span class="ot">&lt;-</span> <span class="fu">sum</span>(bmsy_backtest<span class="sc">$</span>direction_agreed)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>bmsy_brier <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(bmsy_backtest<span class="sc">$</span>probability, bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>bmsy_brier_constant <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="fl">0.5</span>, bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>bmsy_brier_above <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="dv">0</span>, bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>archive_bmsy_2024 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;975&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1625&quot;</span> <span class="ot">=</span> <span class="dv">0</span>)</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>bmsy_archive_row <span class="ot">&lt;-</span> bmsy_backtest<span class="sc">$</span>assessment_year <span class="sc">==</span> <span class="dv">2024</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>bmsy_archive_probability <span class="ot">&lt;-</span> <span class="fu">interpolate</span>(</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  archive_bmsy_2024, bmsy_backtest<span class="sc">$</span>catch_t[bmsy_archive_row] <span class="sc">/</span> <span class="dv">1000</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>)<span class="sc">$</span>estimate_pct <span class="sc">/</span> <span class="dv">100</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>bmsy_archive_forecasts <span class="ot">&lt;-</span> <span class="fu">replace</span>(</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>  bmsy_backtest<span class="sc">$</span>probability, bmsy_archive_row, bmsy_archive_probability</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>bmsy_archive_brier <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(bmsy_archive_forecasts, bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>bmsy_archive_hits <span class="ot">&lt;-</span> <span class="fu">sum</span>((bmsy_archive_forecasts <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">==</span> bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>bmsy_backtest <span class="sc">|&gt;</span></span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">bmsy_outcome =</span> dplyr<span class="sc">::</span><span class="fu">if_else</span>(below_bmsy, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_bmsy_year =</span> ssb_year, <span class="at">bmsy_prior_catch_t =</span> catch_t,</span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">bmsy_forecast =</span> probability, later_ssb_kt, original_bmsy_kt, bmsy_outcome</span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">cols_label</span>(</span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_bmsy_year =</span> <span class="st">&quot;Biomass year&quot;</span>, <span class="at">bmsy_prior_catch_t =</span> <span class="st">&quot;Prior-year catch (t)&quot;</span>,</span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">bmsy_forecast =</span> <span class="st">&quot;Forecast chance below BMSY&quot;</span>, <span class="at">later_ssb_kt =</span> <span class="st">&quot;Later biomass (kt)&quot;</span>,</span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">original_bmsy_kt =</span> <span class="st">&quot;Historical BMSY (kt)&quot;</span>, <span class="at">bmsy_outcome =</span> <span class="st">&quot;Below BMSY?&quot;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>check_bmsy <span class="ot">&lt;-</span> <span class="cf">function</span>(rows, years_after_catch) {</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  result <span class="ot">&lt;-</span> <span class="fu">realized_forecasts</span>(rows) <span class="sc">|&gt;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">left_join</span>(bmsy_reference, <span class="at">by =</span> <span class="st">&quot;assessment_year&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">ssb_year =</span> catch_year <span class="sc">+</span> years_after_catch,</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">later_ssb_kt =</span> <span class="fu">unname</span>(ssb_kt[<span class="fu">as.character</span>(ssb_year)]),</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">below_bmsy =</span> later_ssb_kt <span class="sc">&lt;</span> original_bmsy_kt,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">direction_agreed =</span> (probability <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">==</span> below_bmsy</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(result<span class="sc">$</span>later_ssb_kt)), <span class="fu">all</span>(<span class="fu">is.finite</span>(result<span class="sc">$</span>original_bmsy_kt)))</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  result</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>bmsy_backtest <span class="ot">&lt;-</span> <span class="fu">check_bmsy</span>(bmsy_rows, <span class="at">years_after_catch =</span> <span class="dv">1</span>L)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>bmsy_hits <span class="ot">&lt;-</span> <span class="fu">sum</span>(bmsy_backtest<span class="sc">$</span>direction_agreed)</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>bmsy_brier <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(bmsy_backtest<span class="sc">$</span>probability, bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>bmsy_brier_constant <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="fl">0.5</span>, bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>bmsy_brier_above <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="dv">0</span>, bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>archive_bmsy_2024 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;975&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1625&quot;</span> <span class="ot">=</span> <span class="dv">0</span>)</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>bmsy_archive_row <span class="ot">&lt;-</span> bmsy_backtest<span class="sc">$</span>assessment_year <span class="sc">==</span> <span class="dv">2024</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>bmsy_archive_probability <span class="ot">&lt;-</span> <span class="fu">interpolate</span>(</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>  archive_bmsy_2024, bmsy_backtest<span class="sc">$</span>catch_t[bmsy_archive_row] <span class="sc">/</span> <span class="dv">1000</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>)<span class="sc">$</span>estimate_pct <span class="sc">/</span> <span class="dv">100</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>bmsy_archive_forecasts <span class="ot">&lt;-</span> <span class="fu">replace</span>(</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  bmsy_backtest<span class="sc">$</span>probability, bmsy_archive_row, bmsy_archive_probability</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>bmsy_archive_brier <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(bmsy_archive_forecasts, bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>bmsy_archive_hits <span class="ot">&lt;-</span> <span class="fu">sum</span>((bmsy_archive_forecasts <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">==</span> bmsy_backtest<span class="sc">$</span>below_bmsy)</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>bmsy_backtest <span class="sc">|&gt;</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">bmsy_outcome =</span> dplyr<span class="sc">::</span><span class="fu">if_else</span>(below_bmsy, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_bmsy_year =</span> ssb_year, <span class="at">bmsy_prior_catch_t =</span> catch_t,</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">bmsy_forecast =</span> probability, later_ssb_kt, original_bmsy_kt, bmsy_outcome</span>
 <span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_integer</span>(<span class="at">columns =</span> <span class="fu">c</span>(bmsy_prior_catch_t, later_ssb_kt, original_bmsy_kt)) <span class="sc">|&gt;</span></span>
-<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_percent</span>(<span class="at">columns =</span> bmsy_forecast, <span class="at">decimals =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">cols_label</span>(</span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_bmsy_year =</span> <span class="st">&quot;Biomass year&quot;</span>, <span class="at">bmsy_prior_catch_t =</span> <span class="st">&quot;Prior-year catch (t)&quot;</span>,</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">bmsy_forecast =</span> <span class="st">&quot;Forecast chance below BMSY&quot;</span>, <span class="at">later_ssb_kt =</span> <span class="st">&quot;Later biomass (kt)&quot;</span>,</span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">original_bmsy_kt =</span> <span class="st">&quot;Historical BMSY (kt)&quot;</span>, <span class="at">bmsy_outcome =</span> <span class="st">&quot;Below BMSY?&quot;</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_integer</span>(<span class="at">columns =</span> <span class="fu">c</span>(bmsy_prior_catch_t, later_ssb_kt, original_bmsy_kt)) <span class="sc">|&gt;</span></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_percent</span>(<span class="at">columns =</span> bmsy_forecast, <span class="at">decimals =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-retrospective-bmsy" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -7125,20 +7132,20 @@ Table 6: Historical below-BMSY forecasts at realized catches and the later Mode
 </figcaption>
 <div aria-describedby="tbl-retrospective-bmsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="nrcnwvcifz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#nrcnwvcifz table {
+<div id="rrpmzaztct" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#rrpmzaztct table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#nrcnwvcifz thead, #nrcnwvcifz tbody, #nrcnwvcifz tfoot, #nrcnwvcifz tr, #nrcnwvcifz td, #nrcnwvcifz th {
+#rrpmzaztct thead, #rrpmzaztct tbody, #rrpmzaztct tfoot, #rrpmzaztct tr, #rrpmzaztct td, #rrpmzaztct th {
 border-style: none;
 }
-#nrcnwvcifz p {
+#rrpmzaztct p {
 margin: 0;
 padding: 0;
 }
-#nrcnwvcifz .gt_table {
+#rrpmzaztct .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -7163,11 +7170,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_caption {
+#rrpmzaztct .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#nrcnwvcifz .gt_title {
+#rrpmzaztct .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -7178,7 +7185,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#nrcnwvcifz .gt_subtitle {
+#rrpmzaztct .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -7189,7 +7196,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#nrcnwvcifz .gt_heading {
+#rrpmzaztct .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -7200,12 +7207,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_bottom_border {
+#rrpmzaztct .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_col_headings {
+#rrpmzaztct .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -7219,7 +7226,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_col_heading {
+#rrpmzaztct .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -7238,7 +7245,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#nrcnwvcifz .gt_column_spanner_outer {
+#rrpmzaztct .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -7249,13 +7256,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#nrcnwvcifz .gt_column_spanner_outer:first-child {
+#rrpmzaztct .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#nrcnwvcifz .gt_column_spanner_outer:last-child {
+#rrpmzaztct .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#nrcnwvcifz .gt_column_spanner {
+#rrpmzaztct .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -7266,10 +7273,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#nrcnwvcifz .gt_spanner_row {
+#rrpmzaztct .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#nrcnwvcifz .gt_group_heading {
+#rrpmzaztct .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7294,7 +7301,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#nrcnwvcifz .gt_empty_group_heading {
+#rrpmzaztct .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -7308,13 +7315,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#nrcnwvcifz .gt_from_md > :first-child {
+#rrpmzaztct .gt_from_md > :first-child {
 margin-top: 0;
 }
-#nrcnwvcifz .gt_from_md > :last-child {
+#rrpmzaztct .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#nrcnwvcifz .gt_row {
+#rrpmzaztct .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7332,7 +7339,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#nrcnwvcifz .gt_stub {
+#rrpmzaztct .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -7344,7 +7351,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nrcnwvcifz .gt_stub_row_group {
+#rrpmzaztct .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -7357,13 +7364,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#nrcnwvcifz .gt_row_group_first td {
+#rrpmzaztct .gt_row_group_first td {
 border-top-width: 2px;
 }
-#nrcnwvcifz .gt_row_group_first th {
+#rrpmzaztct .gt_row_group_first th {
 border-top-width: 2px;
 }
-#nrcnwvcifz .gt_summary_row {
+#rrpmzaztct .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -7372,14 +7379,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nrcnwvcifz .gt_first_summary_row {
+#rrpmzaztct .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_first_summary_row.thick {
+#rrpmzaztct .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#nrcnwvcifz .gt_last_summary_row {
+#rrpmzaztct .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7388,7 +7395,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_grand_summary_row {
+#rrpmzaztct .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -7397,7 +7404,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nrcnwvcifz .gt_first_grand_summary_row {
+#rrpmzaztct .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7406,7 +7413,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_last_grand_summary_row_top {
+#rrpmzaztct .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7415,10 +7422,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_striped {
+#rrpmzaztct .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#nrcnwvcifz .gt_table_body {
+#rrpmzaztct .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -7426,7 +7433,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_footnotes {
+#rrpmzaztct .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -7439,7 +7446,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_footnote {
+#rrpmzaztct .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -7447,7 +7454,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nrcnwvcifz .gt_sourcenotes {
+#rrpmzaztct .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -7460,64 +7467,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#nrcnwvcifz .gt_sourcenote {
+#rrpmzaztct .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nrcnwvcifz .gt_left {
+#rrpmzaztct .gt_left {
 text-align: left;
 }
-#nrcnwvcifz .gt_center {
+#rrpmzaztct .gt_center {
 text-align: center;
 }
-#nrcnwvcifz .gt_right {
+#rrpmzaztct .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#nrcnwvcifz .gt_font_normal {
+#rrpmzaztct .gt_font_normal {
 font-weight: normal;
 }
-#nrcnwvcifz .gt_font_bold {
+#rrpmzaztct .gt_font_bold {
 font-weight: bold;
 }
-#nrcnwvcifz .gt_font_italic {
+#rrpmzaztct .gt_font_italic {
 font-style: italic;
 }
-#nrcnwvcifz .gt_super {
+#rrpmzaztct .gt_super {
 font-size: 65%;
 }
-#nrcnwvcifz .gt_footnote_marks {
+#rrpmzaztct .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#nrcnwvcifz .gt_asterisk {
+#rrpmzaztct .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#nrcnwvcifz .gt_indent_1 {
+#rrpmzaztct .gt_indent_1 {
 text-indent: 5px;
 }
-#nrcnwvcifz .gt_indent_2 {
+#rrpmzaztct .gt_indent_2 {
 text-indent: 10px;
 }
-#nrcnwvcifz .gt_indent_3 {
+#rrpmzaztct .gt_indent_3 {
 text-indent: 15px;
 }
-#nrcnwvcifz .gt_indent_4 {
+#rrpmzaztct .gt_indent_4 {
 text-indent: 20px;
 }
-#nrcnwvcifz .gt_indent_5 {
+#rrpmzaztct .gt_indent_5 {
 text-indent: 25px;
 }
-#nrcnwvcifz .katex-display {
+#rrpmzaztct .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#nrcnwvcifz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#rrpmzaztct div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -7603,71 +7610,65 @@ height: 0px !important;
 <p>The Brier score was 0.132. A constant 50% forecast scores 0.250, and a constant forecast of above-<em>B</em><sub>MSY</sub> biomass scores 0.000 in this sample. Substituting the archived 2024 forecast gives 0% at realized catch, a Brier score of 0.116, and 6 of 7 directional matches.</p>
 <p>This sample shows how the forecasts scored when biomass stayed above the historical benchmarks. Evaluating how well they anticipate below-threshold outcomes requires a sample that includes such outcomes. The scores use later model-estimated biomass and depend on the original catch scenarios and the fixed reference points used for scoring. The outcome estimates can also change with assessment vintage. For example, the 2021 assessment estimated that year’s biomass at about 1,800 kt, below the 2019 benchmark of 2,147 kt. The 2026 fit estimates 2,619 kt for the same year. <a href="https://apps-afsc.fisheries.noaa.gov/refm/docs/2021/EBSPollock.pdf#page=32">2021 assessment</a></p>
 </section>
-</section>
-<section id="fishing-mortality-above-fmsy" class="level2">
-<h2 class="anchored" data-anchor-id="fishing-mortality-above-fmsy">Fishing mortality above FMSY</h2>
-<section id="forecast-and-benchmark-1" class="level3">
-<h3 class="anchored" data-anchor-id="forecast-and-benchmark-1">Forecast and benchmark</h3>
-<p>The top decision-table row forecasts whether fishing mortality in the catch scenario year exceeds <em>F</em><sub>MSY</sub>, the fishing mortality rate at maximum sustainable yield. The 2024 table also gives a separate row for the Tier 3 proxy <em>F</em><sub>35%</sub>.</p>
-<p>The 2018–2020 ADMB code puts age-6 fishing mortality in the numerator and the saved <code>Fmsy</code> scalar in the denominator. The 2019 and 2020 code uses that ratio with projection selectivity normalized to a mean of one across ages. The 2021–2024 code uses mean fishing mortality across ages and compares it with the mean of the projected selectivity multiplied by <code>Fmsy</code>. With mean-one selectivity, the latter denominator equals <code>Fmsy</code>. The check uses the corresponding age-6 or age-mean estimate from the later Model 26.0 fit. <a href="https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/src/pm.tpl#L1938-L1940">2020 decision code</a> · <a href="https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/src/pm.tpl#L2043-L2051">2020 selectivity code</a> · <a href="https://github.com/afsc-assessments/ebswp_2023/blob/138e926998a086d47c2bcd48756bd02860610df6/src/pm.tpl#L2345-L2351">2021 decision code</a> · <a href="https://github.com/afsc-assessments/ebswp_2023/blob/138e926998a086d47c2bcd48756bd02860610df6/src/pm.tpl#L2453-L2460">2021 selectivity code</a></p>
-<p>The benchmarks are the instantaneous <code>Fmsy</code> point estimates from the archived ADMB model reports, in per-year units. The Tier 1 summaries report exploitation rates, which use a different scale. For 2020, I used the forecast probabilities printed in Table 48 and the 0.45212 benchmark from the saved Model 20.0a base fit. The saved decision ratios use mean fishing mortality. Applying the saved age-6 selectivity to those ratios and their standard errors, with selectivity held fixed, approximates the printed probabilities. The later 2021 fishing mortality estimate is below the historical threshold at every age. <a href="https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/pm_20.R#L22-L39">2020 model selection</a> · <a href="https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/doc/tab.Rmd#L1019-L1035">2020 decision-table code</a></p>
-</section>
-<section id="historical-decision-tables-3" class="level3">
-<h3 class="anchored" data-anchor-id="historical-decision-tables-3">Historical decision tables</h3>
-<p><a href="#tbl-historical-fmsy" class="quarto-xref">Table 7</a> uses the same target catches, linear interpolation and probability brackets as the other rows. The source chapters are linked in <a href="#tbl-historical-effort" class="quarto-xref">Table 1</a>. The scores use the reported whole-percent values, including entries displayed as 0%.</p>
+<section id="second-bmsy-row" class="level3">
+<h3 class="anchored" data-anchor-id="second-bmsy-row">Second BMSY row</h3>
+<p>The second row forecasts spawning biomass two years after the catch scenario, one year farther ahead than the first row. The 2018 assessment, for example, evaluates 2019 catch scenarios and forecasts 2021 biomass. The 2023 outcomes table labels the second row as 2025. Its definitions and archived model code identify 2026 as the outcome year. <a href="https://apps-afsc.fisheries.noaa.gov/Plan_Team/2023/EBSPollock.pdf#page=85">2023 definitions</a> · <a href="https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2393-L2397">Archived 2023 projection code</a></p>
+<p>The fitted Model 26.0 biomass series ends in 2026. The 2024 assessment’s second row targets 2027, which is a projection in that fit. This check therefore covers the 2018–2023 assessments and biomass years 2021–2026.</p>
+<p><a href="#tbl-historical-bmsy-second" class="quarto-xref">Table 7</a> shows the same three catch scenarios and interpolation brackets for the six assessments with a fitted outcome. The realized catch in this table is the assessment-year total. The original decision tables are linked in <a href="#tbl-historical-effort" class="quarto-xref">Table 1</a>.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fmsy_rows <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2018&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1000&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1250&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1374&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1500&quot;</span> <span class="ot">=</span> <span class="dv">1</span>),</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2019&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1000&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1250&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1387&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1500&quot;</span> <span class="ot">=</span> <span class="dv">1</span>),</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2020&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">13</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">25</span>, <span class="st">&quot;1350&quot;</span> <span class="ot">=</span> <span class="dv">29</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">36</span>),</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2021&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1000&quot;</span> <span class="ot">=</span> <span class="dv">5</span>, <span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">15</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">27</span>, <span class="st">&quot;1375&quot;</span> <span class="ot">=</span> <span class="dv">33</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">39</span>),</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2022&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">0</span>),</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2023&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1260&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">0</span>),</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2024&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;975&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1625&quot;</span> <span class="ot">=</span> <span class="dv">0</span>)</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">historical_scenarios</span>(fmsy_rows) <span class="sc">|&gt;</span></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">f_year =</span> assessment_year <span class="sc">+</span> <span class="dv">1</span>L) <span class="sc">|&gt;</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_assessment =</span> assessment_year, <span class="at">fmsy_assessment_catch_t =</span> catch_t,</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_target_year =</span> f_year, <span class="at">fmsy_1200 =</span> kt_1200,</span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_1375 =</span> kt_1375, <span class="at">fmsy_1400 =</span> kt_1400</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">cols_label</span>(</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_assessment =</span> <span class="st">&quot;Assessment year&quot;</span>, <span class="at">fmsy_assessment_catch_t =</span> <span class="st">&quot;Realized catch (t)&quot;</span>,</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_target_year =</span> <span class="st">&quot;Fishing year&quot;</span>,</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_1200 =</span> <span class="st">&quot;1,200 kt&quot;</span>, <span class="at">fmsy_1375 =</span> <span class="st">&quot;1,375 kt&quot;</span>, <span class="at">fmsy_1400 =</span> <span class="st">&quot;1,400 kt&quot;</span></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_integer</span>(<span class="at">columns =</span> fmsy_assessment_catch_t) <span class="sc">|&gt;</span></span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">tab_style</span>(</span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">style =</span> gt<span class="sc">::</span><span class="fu">cell_text</span>(<span class="at">whitespace =</span> <span class="st">&quot;nowrap&quot;</span>),</span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> gt<span class="sc">::</span><span class="fu">cells_body</span>(<span class="at">columns =</span> <span class="fu">c</span>(fmsy_1200, fmsy_1375, fmsy_1400))</span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>bmsy_second_rows <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2018&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1000&quot;</span> <span class="ot">=</span> <span class="dv">22</span>, <span class="st">&quot;1250&quot;</span> <span class="ot">=</span> <span class="dv">27</span>, <span class="st">&quot;1374&quot;</span> <span class="ot">=</span> <span class="dv">30</span>, <span class="st">&quot;1500&quot;</span> <span class="ot">=</span> <span class="dv">33</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2019&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1000&quot;</span> <span class="ot">=</span> <span class="dv">19</span>, <span class="st">&quot;1250&quot;</span> <span class="ot">=</span> <span class="dv">25</span>, <span class="st">&quot;1387&quot;</span> <span class="ot">=</span> <span class="dv">28</span>, <span class="st">&quot;1500&quot;</span> <span class="ot">=</span> <span class="dv">31</span>),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2020&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">32</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">37</span>, <span class="st">&quot;1350&quot;</span> <span class="ot">=</span> <span class="dv">39</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">43</span>),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2021&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1000&quot;</span> <span class="ot">=</span> <span class="dv">50</span>, <span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">57</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">64</span>, <span class="st">&quot;1375&quot;</span> <span class="ot">=</span> <span class="dv">68</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">71</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2022&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">12</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">15</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">19</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2023&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">25</span>, <span class="st">&quot;1260&quot;</span> <span class="ot">=</span> <span class="dv">28</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">30</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">35</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">historical_scenarios</span>(bmsy_second_rows) <span class="sc">|&gt;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">ssb_year =</span> assessment_year <span class="sc">+</span> <span class="dv">3</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_assessment =</span> assessment_year, <span class="at">second_bmsy_assessment_catch_t =</span> catch_t,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_target_year =</span> ssb_year, <span class="at">second_bmsy_1200 =</span> kt_1200,</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_1375 =</span> kt_1375, <span class="at">second_bmsy_1400 =</span> kt_1400</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">cols_label</span>(</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_assessment =</span> <span class="st">&quot;Assessment year&quot;</span>,</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_assessment_catch_t =</span> <span class="st">&quot;Realized catch (t)&quot;</span>,</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_target_year =</span> <span class="st">&quot;Biomass year&quot;</span>,</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_1200 =</span> <span class="st">&quot;1,200 kt&quot;</span>, <span class="at">second_bmsy_1375 =</span> <span class="st">&quot;1,375 kt&quot;</span>,</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_1400 =</span> <span class="st">&quot;1,400 kt&quot;</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_integer</span>(<span class="at">columns =</span> second_bmsy_assessment_catch_t) <span class="sc">|&gt;</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">tab_style</span>(</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">style =</span> gt<span class="sc">::</span><span class="fu">cell_text</span>(<span class="at">whitespace =</span> <span class="st">&quot;nowrap&quot;</span>),</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> gt<span class="sc">::</span><span class="fu">cells_body</span>(<span class="at">columns =</span> <span class="fu">c</span>(second_bmsy_1200, second_bmsy_1375, second_bmsy_1400))</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="tbl-historical-fmsy" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<div id="tbl-historical-bmsy-second" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-historical-fmsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 7: Probability that fishing mortality in the catch scenario year exceeds FMSY.
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-historical-bmsy-second-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 7: Probability that spawning biomass two years after the catch scenario is below BMSY.
 </figcaption>
-<div aria-describedby="tbl-historical-fmsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div aria-describedby="tbl-historical-bmsy-second-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="llitofssna" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#llitofssna table {
+<div id="gvampykqzk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#gvampykqzk table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#llitofssna thead, #llitofssna tbody, #llitofssna tfoot, #llitofssna tr, #llitofssna td, #llitofssna th {
+#gvampykqzk thead, #gvampykqzk tbody, #gvampykqzk tfoot, #gvampykqzk tr, #gvampykqzk td, #gvampykqzk th {
 border-style: none;
 }
-#llitofssna p {
+#gvampykqzk p {
 margin: 0;
 padding: 0;
 }
-#llitofssna .gt_table {
+#gvampykqzk .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -7692,11 +7693,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#llitofssna .gt_caption {
+#gvampykqzk .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#llitofssna .gt_title {
+#gvampykqzk .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -7707,7 +7708,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#llitofssna .gt_subtitle {
+#gvampykqzk .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -7718,7 +7719,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#llitofssna .gt_heading {
+#gvampykqzk .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -7729,12 +7730,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#llitofssna .gt_bottom_border {
+#gvampykqzk .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#llitofssna .gt_col_headings {
+#gvampykqzk .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -7748,7 +7749,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#llitofssna .gt_col_heading {
+#gvampykqzk .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -7767,7 +7768,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#llitofssna .gt_column_spanner_outer {
+#gvampykqzk .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -7778,13 +7779,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#llitofssna .gt_column_spanner_outer:first-child {
+#gvampykqzk .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#llitofssna .gt_column_spanner_outer:last-child {
+#gvampykqzk .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#llitofssna .gt_column_spanner {
+#gvampykqzk .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -7795,10 +7796,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#llitofssna .gt_spanner_row {
+#gvampykqzk .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#llitofssna .gt_group_heading {
+#gvampykqzk .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7823,7 +7824,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#llitofssna .gt_empty_group_heading {
+#gvampykqzk .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -7837,13 +7838,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#llitofssna .gt_from_md > :first-child {
+#gvampykqzk .gt_from_md > :first-child {
 margin-top: 0;
 }
-#llitofssna .gt_from_md > :last-child {
+#gvampykqzk .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#llitofssna .gt_row {
+#gvampykqzk .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7861,7 +7862,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#llitofssna .gt_stub {
+#gvampykqzk .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -7873,7 +7874,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#llitofssna .gt_stub_row_group {
+#gvampykqzk .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -7886,13 +7887,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#llitofssna .gt_row_group_first td {
+#gvampykqzk .gt_row_group_first td {
 border-top-width: 2px;
 }
-#llitofssna .gt_row_group_first th {
+#gvampykqzk .gt_row_group_first th {
 border-top-width: 2px;
 }
-#llitofssna .gt_summary_row {
+#gvampykqzk .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -7901,14 +7902,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#llitofssna .gt_first_summary_row {
+#gvampykqzk .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#llitofssna .gt_first_summary_row.thick {
+#gvampykqzk .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#llitofssna .gt_last_summary_row {
+#gvampykqzk .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7917,7 +7918,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#llitofssna .gt_grand_summary_row {
+#gvampykqzk .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -7926,7 +7927,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#llitofssna .gt_first_grand_summary_row {
+#gvampykqzk .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7935,7 +7936,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#llitofssna .gt_last_grand_summary_row_top {
+#gvampykqzk .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -7944,10 +7945,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#llitofssna .gt_striped {
+#gvampykqzk .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#llitofssna .gt_table_body {
+#gvampykqzk .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -7955,7 +7956,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#llitofssna .gt_footnotes {
+#gvampykqzk .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -7968,7 +7969,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#llitofssna .gt_footnote {
+#gvampykqzk .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -7976,7 +7977,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#llitofssna .gt_sourcenotes {
+#gvampykqzk .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -7989,64 +7990,1092 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#llitofssna .gt_sourcenote {
+#gvampykqzk .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#llitofssna .gt_left {
+#gvampykqzk .gt_left {
 text-align: left;
 }
-#llitofssna .gt_center {
+#gvampykqzk .gt_center {
 text-align: center;
 }
-#llitofssna .gt_right {
+#gvampykqzk .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#llitofssna .gt_font_normal {
+#gvampykqzk .gt_font_normal {
 font-weight: normal;
 }
-#llitofssna .gt_font_bold {
+#gvampykqzk .gt_font_bold {
 font-weight: bold;
 }
-#llitofssna .gt_font_italic {
+#gvampykqzk .gt_font_italic {
 font-style: italic;
 }
-#llitofssna .gt_super {
+#gvampykqzk .gt_super {
 font-size: 65%;
 }
-#llitofssna .gt_footnote_marks {
+#gvampykqzk .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#llitofssna .gt_asterisk {
+#gvampykqzk .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#llitofssna .gt_indent_1 {
+#gvampykqzk .gt_indent_1 {
 text-indent: 5px;
 }
-#llitofssna .gt_indent_2 {
+#gvampykqzk .gt_indent_2 {
 text-indent: 10px;
 }
-#llitofssna .gt_indent_3 {
+#gvampykqzk .gt_indent_3 {
 text-indent: 15px;
 }
-#llitofssna .gt_indent_4 {
+#gvampykqzk .gt_indent_4 {
 text-indent: 20px;
 }
-#llitofssna .gt_indent_5 {
+#gvampykqzk .gt_indent_5 {
 text-indent: 25px;
 }
-#llitofssna .katex-display {
+#gvampykqzk .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#llitofssna div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#gvampykqzk div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="second_bmsy_assessment" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Assessment year</th>
+<th id="second_bmsy_assessment_catch_t" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Realized catch (t)</th>
+<th id="second_bmsy_target_year" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Biomass year</th>
+<th id="second_bmsy_1200" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">1,200 kt</th>
+<th id="second_bmsy_1375" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">1,375 kt</th>
+<th id="second_bmsy_1400" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">1,400 kt</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_right" headers="second_bmsy_assessment">2018</td>
+<td class="gt_row gt_right" headers="second_bmsy_assessment_catch_t">1,379,288</td>
+<td class="gt_row gt_right" headers="second_bmsy_target_year">2021</td>
+<td class="gt_row gt_left" headers="second_bmsy_1200" style="white-space: nowrap">26.0% [22–27%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1375" style="white-space: nowrap">30.0% [30–33%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1400" style="white-space: nowrap">30.6% [30–33%]</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="second_bmsy_assessment">2019</td>
+<td class="gt_row gt_right" headers="second_bmsy_assessment_catch_t">1,409,346</td>
+<td class="gt_row gt_right" headers="second_bmsy_target_year">2022</td>
+<td class="gt_row gt_left" headers="second_bmsy_1200" style="white-space: nowrap">23.8% [19–25%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1375" style="white-space: nowrap">27.7% [25–28%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1400" style="white-space: nowrap">28.3% [28–31%]</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="second_bmsy_assessment">2020</td>
+<td class="gt_row gt_right" headers="second_bmsy_assessment_catch_t">1,367,236</td>
+<td class="gt_row gt_right" headers="second_bmsy_target_year">2023</td>
+<td class="gt_row gt_left" headers="second_bmsy_1200" style="white-space: nowrap">33.7% [32–37%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1375" style="white-space: nowrap">40.0% [39–43%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1400" style="white-space: nowrap">41.0% [39–43%]</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="second_bmsy_assessment">2021</td>
+<td class="gt_row gt_right" headers="second_bmsy_assessment_catch_t">1,376,258</td>
+<td class="gt_row gt_right" headers="second_bmsy_target_year">2024</td>
+<td class="gt_row gt_left" headers="second_bmsy_1200" style="white-space: nowrap">59.3% [57–64%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1375" style="white-space: nowrap">68% (tabulated)</td>
+<td class="gt_row gt_left" headers="second_bmsy_1400" style="white-space: nowrap">69.0% [68–71%]</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="second_bmsy_assessment">2022</td>
+<td class="gt_row gt_right" headers="second_bmsy_assessment_catch_t">1,105,419</td>
+<td class="gt_row gt_right" headers="second_bmsy_target_year">2025</td>
+<td class="gt_row gt_left" headers="second_bmsy_1200" style="white-space: nowrap">13.0% [12–15%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1375" style="white-space: nowrap">17.0% [15–19%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1400" style="white-space: nowrap">17.7% [15–19%]</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="second_bmsy_assessment">2023</td>
+<td class="gt_row gt_right" headers="second_bmsy_assessment_catch_t">1,310,592</td>
+<td class="gt_row gt_right" headers="second_bmsy_target_year">2026</td>
+<td class="gt_row gt_left" headers="second_bmsy_1200" style="white-space: nowrap">26.4% [25–28%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1375" style="white-space: nowrap">32.5% [30–35%]</td>
+<td class="gt_row gt_left" headers="second_bmsy_1400" style="white-space: nowrap">33.3% [30–35%]</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><a href="#tbl-retrospective-bmsy-second" class="quarto-xref">Table 8</a> uses the original assessment’s <em>B</em><sub>MSY</sub> estimate and the later fitted biomass for the target year. The forecast is interpolated at realized catch in the first projection year. The original projections carry the fishing mortality implied by that catch forward, so the assessment’s assumptions about subsequent fishing and stock dynamics also affect this longer-horizon forecast.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>bmsy_second_backtest <span class="ot">&lt;-</span> <span class="fu">check_bmsy</span>(bmsy_second_rows, <span class="at">years_after_catch =</span> <span class="dv">2</span>L)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>bmsy_second_hits <span class="ot">&lt;-</span> <span class="fu">sum</span>(bmsy_second_backtest<span class="sc">$</span>direction_agreed)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>bmsy_second_brier <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(bmsy_second_backtest<span class="sc">$</span>probability, bmsy_second_backtest<span class="sc">$</span>below_bmsy)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>bmsy_second_brier_constant <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="fl">0.5</span>, bmsy_second_backtest<span class="sc">$</span>below_bmsy)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>bmsy_second_brier_above <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="dv">0</span>, bmsy_second_backtest<span class="sc">$</span>below_bmsy)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>bmsy_second_backtest <span class="sc">|&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">second_bmsy_outcome =</span> dplyr<span class="sc">::</span><span class="fu">if_else</span>(below_bmsy, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_second_bmsy_year =</span> ssb_year, <span class="at">second_bmsy_catch_year =</span> catch_year,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_catch_t =</span> catch_t, <span class="at">second_bmsy_forecast =</span> probability,</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_later_ssb_kt =</span> later_ssb_kt, <span class="at">second_original_bmsy_kt =</span> original_bmsy_kt,</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    second_bmsy_outcome</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">cols_label</span>(</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_second_bmsy_year =</span> <span class="st">&quot;Biomass year&quot;</span>, <span class="at">second_bmsy_catch_year =</span> <span class="st">&quot;Catch year&quot;</span>,</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_catch_t =</span> <span class="st">&quot;Realized catch (t)&quot;</span>, <span class="at">second_bmsy_forecast =</span> <span class="st">&quot;Forecast chance below BMSY&quot;</span>,</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_later_ssb_kt =</span> <span class="st">&quot;Later biomass (kt)&quot;</span>, <span class="at">second_original_bmsy_kt =</span> <span class="st">&quot;Historical BMSY (kt)&quot;</span>,</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">second_bmsy_outcome =</span> <span class="st">&quot;Below BMSY?&quot;</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_integer</span>(<span class="at">columns =</span> <span class="fu">c</span>(second_bmsy_catch_t, second_later_ssb_kt, second_original_bmsy_kt)) <span class="sc">|&gt;</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_percent</span>(<span class="at">columns =</span> second_bmsy_forecast, <span class="at">decimals =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-retrospective-bmsy-second" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-retrospective-bmsy-second-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 8: Second below-BMSY row at realized first-year catches and the later Model 26.0 biomass estimates.
+</figcaption>
+<div aria-describedby="tbl-retrospective-bmsy-second-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="wixbkxhzwa" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#wixbkxhzwa table {
+font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+}
+#wixbkxhzwa thead, #wixbkxhzwa tbody, #wixbkxhzwa tfoot, #wixbkxhzwa tr, #wixbkxhzwa td, #wixbkxhzwa th {
+border-style: none;
+}
+#wixbkxhzwa p {
+margin: 0;
+padding: 0;
+}
+#wixbkxhzwa .gt_table {
+display: table;
+border-collapse: collapse;
+line-height: normal;
+margin-left: auto;
+margin-right: auto;
+color: #333333;
+font-size: 16px;
+font-weight: normal;
+font-style: normal;
+background-color: #FFFFFF;
+width: auto;
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #A8A8A8;
+border-right-style: none;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #A8A8A8;
+border-left-style: none;
+border-left-width: 2px;
+border-left-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_caption {
+padding-top: 4px;
+padding-bottom: 4px;
+}
+#wixbkxhzwa .gt_title {
+color: #333333;
+font-size: 125%;
+font-weight: initial;
+padding-top: 4px;
+padding-bottom: 4px;
+padding-left: 5px;
+padding-right: 5px;
+border-bottom-color: #FFFFFF;
+border-bottom-width: 0;
+}
+#wixbkxhzwa .gt_subtitle {
+color: #333333;
+font-size: 85%;
+font-weight: initial;
+padding-top: 3px;
+padding-bottom: 5px;
+padding-left: 5px;
+padding-right: 5px;
+border-top-color: #FFFFFF;
+border-top-width: 0;
+}
+#wixbkxhzwa .gt_heading {
+background-color: #FFFFFF;
+text-align: center;
+border-bottom-color: #FFFFFF;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_bottom_border {
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_col_headings {
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_col_heading {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: normal;
+text-transform: inherit;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+vertical-align: bottom;
+padding-top: 5px;
+padding-bottom: 6px;
+padding-left: 5px;
+padding-right: 5px;
+overflow-x: hidden;
+}
+#wixbkxhzwa .gt_column_spanner_outer {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: normal;
+text-transform: inherit;
+padding-top: 0;
+padding-bottom: 0;
+padding-left: 4px;
+padding-right: 4px;
+}
+#wixbkxhzwa .gt_column_spanner_outer:first-child {
+padding-left: 0;
+}
+#wixbkxhzwa .gt_column_spanner_outer:last-child {
+padding-right: 0;
+}
+#wixbkxhzwa .gt_column_spanner {
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+vertical-align: bottom;
+padding-top: 5px;
+padding-bottom: 5px;
+overflow-x: hidden;
+display: inline-block;
+width: 100%;
+}
+#wixbkxhzwa .gt_spanner_row {
+border-bottom-style: hidden;
+}
+#wixbkxhzwa .gt_group_heading {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+text-transform: inherit;
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+vertical-align: middle;
+text-align: left;
+}
+#wixbkxhzwa .gt_empty_group_heading {
+padding: 0.5px;
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+vertical-align: middle;
+}
+#wixbkxhzwa .gt_from_md > :first-child {
+margin-top: 0;
+}
+#wixbkxhzwa .gt_from_md > :last-child {
+margin-bottom: 0;
+}
+#wixbkxhzwa .gt_row {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+margin: 10px;
+border-top-style: solid;
+border-top-width: 1px;
+border-top-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+vertical-align: middle;
+overflow-x: hidden;
+}
+#wixbkxhzwa .gt_stub {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+text-transform: inherit;
+border-right-style: solid;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+padding-left: 5px;
+padding-right: 5px;
+}
+#wixbkxhzwa .gt_stub_row_group {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+text-transform: inherit;
+border-right-style: solid;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+padding-left: 5px;
+padding-right: 5px;
+vertical-align: top;
+}
+#wixbkxhzwa .gt_row_group_first td {
+border-top-width: 2px;
+}
+#wixbkxhzwa .gt_row_group_first th {
+border-top-width: 2px;
+}
+#wixbkxhzwa .gt_summary_row {
+color: #333333;
+background-color: #FFFFFF;
+text-transform: inherit;
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#wixbkxhzwa .gt_first_summary_row {
+border-top-style: solid;
+border-top-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_first_summary_row.thick {
+border-top-width: 2px;
+}
+#wixbkxhzwa .gt_last_summary_row {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_grand_summary_row {
+color: #333333;
+background-color: #FFFFFF;
+text-transform: inherit;
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#wixbkxhzwa .gt_first_grand_summary_row {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+border-top-style: double;
+border-top-width: 6px;
+border-top-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_last_grand_summary_row_top {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+border-bottom-style: double;
+border-bottom-width: 6px;
+border-bottom-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_striped {
+background-color: rgba(128, 128, 128, 0.05);
+}
+#wixbkxhzwa .gt_table_body {
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_footnotes {
+color: #333333;
+background-color: #FFFFFF;
+border-bottom-style: none;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 2px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_footnote {
+margin: 0px;
+font-size: 90%;
+padding-top: 4px;
+padding-bottom: 4px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#wixbkxhzwa .gt_sourcenotes {
+color: #333333;
+background-color: #FFFFFF;
+border-bottom-style: none;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 2px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+}
+#wixbkxhzwa .gt_sourcenote {
+font-size: 90%;
+padding-top: 4px;
+padding-bottom: 4px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#wixbkxhzwa .gt_left {
+text-align: left;
+}
+#wixbkxhzwa .gt_center {
+text-align: center;
+}
+#wixbkxhzwa .gt_right {
+text-align: right;
+font-variant-numeric: tabular-nums;
+}
+#wixbkxhzwa .gt_font_normal {
+font-weight: normal;
+}
+#wixbkxhzwa .gt_font_bold {
+font-weight: bold;
+}
+#wixbkxhzwa .gt_font_italic {
+font-style: italic;
+}
+#wixbkxhzwa .gt_super {
+font-size: 65%;
+}
+#wixbkxhzwa .gt_footnote_marks {
+font-size: 75%;
+vertical-align: 0.4em;
+position: initial;
+}
+#wixbkxhzwa .gt_asterisk {
+font-size: 100%;
+vertical-align: 0;
+}
+#wixbkxhzwa .gt_indent_1 {
+text-indent: 5px;
+}
+#wixbkxhzwa .gt_indent_2 {
+text-indent: 10px;
+}
+#wixbkxhzwa .gt_indent_3 {
+text-indent: 15px;
+}
+#wixbkxhzwa .gt_indent_4 {
+text-indent: 20px;
+}
+#wixbkxhzwa .gt_indent_5 {
+text-indent: 25px;
+}
+#wixbkxhzwa .katex-display {
+display: inline-flex !important;
+margin-bottom: 0.75em !important;
+}
+#wixbkxhzwa div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings header">
+<th id="scored_second_bmsy_year" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Biomass year</th>
+<th id="second_bmsy_catch_year" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Catch year</th>
+<th id="second_bmsy_catch_t" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Realized catch (t)</th>
+<th id="second_bmsy_forecast" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Forecast chance below BMSY</th>
+<th id="second_later_ssb_kt" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Later biomass (kt)</th>
+<th id="second_original_bmsy_kt" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Historical BMSY (kt)</th>
+<th id="second_bmsy_outcome" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Below BMSY?</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_right" headers="scored_second_bmsy_year">2021</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_year">2019</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_t">1,409,346</td>
+<td class="gt_row gt_right" headers="second_bmsy_forecast">30.8%</td>
+<td class="gt_row gt_right" headers="second_later_ssb_kt">2,619</td>
+<td class="gt_row gt_right" headers="second_original_bmsy_kt">2,280</td>
+<td class="gt_row gt_left" headers="second_bmsy_outcome">No</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="scored_second_bmsy_year">2022</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_year">2020</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_t">1,367,236</td>
+<td class="gt_row gt_right" headers="second_bmsy_forecast">27.6%</td>
+<td class="gt_row gt_right" headers="second_later_ssb_kt">3,742</td>
+<td class="gt_row gt_right" headers="second_original_bmsy_kt">2,147</td>
+<td class="gt_row gt_left" headers="second_bmsy_outcome">No</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="scored_second_bmsy_year">2023</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_year">2021</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_t">1,376,258</td>
+<td class="gt_row gt_right" headers="second_bmsy_forecast">40.1%</td>
+<td class="gt_row gt_right" headers="second_later_ssb_kt">3,779</td>
+<td class="gt_row gt_right" headers="second_original_bmsy_kt">2,257</td>
+<td class="gt_row gt_left" headers="second_bmsy_outcome">No</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="scored_second_bmsy_year">2024</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_year">2022</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_t">1,105,419</td>
+<td class="gt_row gt_right" headers="second_bmsy_forecast">54.9%</td>
+<td class="gt_row gt_right" headers="second_later_ssb_kt">3,526</td>
+<td class="gt_row gt_right" headers="second_original_bmsy_kt">2,220</td>
+<td class="gt_row gt_left" headers="second_bmsy_outcome">No</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="scored_second_bmsy_year">2025</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_year">2023</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_t">1,310,592</td>
+<td class="gt_row gt_right" headers="second_bmsy_forecast">15.3%</td>
+<td class="gt_row gt_right" headers="second_later_ssb_kt">3,228</td>
+<td class="gt_row gt_right" headers="second_original_bmsy_kt">2,674</td>
+<td class="gt_row gt_left" headers="second_bmsy_outcome">No</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="scored_second_bmsy_year">2026</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_year">2024</td>
+<td class="gt_row gt_right" headers="second_bmsy_catch_t">1,311,261</td>
+<td class="gt_row gt_right" headers="second_bmsy_forecast">30.4%</td>
+<td class="gt_row gt_right" headers="second_later_ssb_kt">3,057</td>
+<td class="gt_row gt_right" headers="second_original_bmsy_kt">2,689</td>
+<td class="gt_row gt_left" headers="second_bmsy_outcome">No</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>All six later biomass estimates exceed their historical <em>B</em><sub>MSY</sub> benchmarks. The forecasts favored that outcome in 5 of 6 cases. The 2021 assessment assigned a 54.9% chance of below-benchmark biomass in 2024. The later fit estimates 3,526 kt for that year against a benchmark of 2,220 kt.</p>
+<p>The Brier score was 0.125, compared with 0.250 for a constant 50% forecast and 0.000 for always forecasting above <em>B</em><sub>MSY</sub>. The absence of below-benchmark outcomes in the common fit limits the check to years estimated above the threshold.</p>
+</section>
+</section>
+<section id="fishing-mortality-above-fmsy" class="level2">
+<h2 class="anchored" data-anchor-id="fishing-mortality-above-fmsy">Fishing mortality above FMSY</h2>
+<section id="forecast-and-benchmark-1" class="level3">
+<h3 class="anchored" data-anchor-id="forecast-and-benchmark-1">Forecast and benchmark</h3>
+<p>The top decision-table row forecasts whether fishing mortality in the catch scenario year exceeds <em>F</em><sub>MSY</sub>, the fishing mortality rate at maximum sustainable yield. The 2024 table also gives a separate row for the Tier 3 proxy <em>F</em><sub>35%</sub>.</p>
+<p>The 2018–2020 ADMB code puts age-6 fishing mortality in the numerator and the saved <code>Fmsy</code> scalar in the denominator. The 2019 and 2020 code uses that ratio with projection selectivity normalized to a mean of one across ages. The 2021–2024 code uses mean fishing mortality across ages and compares it with the mean of the projected selectivity multiplied by <code>Fmsy</code>. With mean-one selectivity, the latter denominator equals <code>Fmsy</code>. The check uses the corresponding age-6 or age-mean estimate from the later Model 26.0 fit. <a href="https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/src/pm.tpl#L1938-L1940">2020 decision code</a> · <a href="https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/src/pm.tpl#L2043-L2051">2020 selectivity code</a> · <a href="https://github.com/afsc-assessments/ebswp_2023/blob/138e926998a086d47c2bcd48756bd02860610df6/src/pm.tpl#L2345-L2351">2021 decision code</a> · <a href="https://github.com/afsc-assessments/ebswp_2023/blob/138e926998a086d47c2bcd48756bd02860610df6/src/pm.tpl#L2453-L2460">2021 selectivity code</a></p>
+<p>The benchmarks are the instantaneous <code>Fmsy</code> point estimates from the archived ADMB model reports, in per-year units. The Tier 1 summaries report exploitation rates, which use a different scale. For 2020, I used the forecast probabilities printed in Table 48 and the 0.45212 benchmark from the saved Model 20.0a base fit. The saved decision ratios use mean fishing mortality. Applying the saved age-6 selectivity to those ratios and their standard errors, with selectivity held fixed, approximates the printed probabilities. The later 2021 fishing mortality estimate is below the historical threshold at every age. <a href="https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/pm_20.R#L22-L39">2020 model selection</a> · <a href="https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/doc/tab.Rmd#L1019-L1035">2020 decision-table code</a></p>
+</section>
+<section id="historical-decision-tables-3" class="level3">
+<h3 class="anchored" data-anchor-id="historical-decision-tables-3">Historical decision tables</h3>
+<p><a href="#tbl-historical-fmsy" class="quarto-xref">Table 9</a> uses the same target catches, linear interpolation and probability brackets as the other rows. The source chapters are linked in <a href="#tbl-historical-effort" class="quarto-xref">Table 1</a>. The scores use the reported whole-percent values, including entries displayed as 0%.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fmsy_rows <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2018&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1000&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1250&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1374&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1500&quot;</span> <span class="ot">=</span> <span class="dv">1</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2019&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1000&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1250&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1387&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1500&quot;</span> <span class="ot">=</span> <span class="dv">1</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2020&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">13</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">25</span>, <span class="st">&quot;1350&quot;</span> <span class="ot">=</span> <span class="dv">29</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">36</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2021&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1000&quot;</span> <span class="ot">=</span> <span class="dv">5</span>, <span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">15</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">27</span>, <span class="st">&quot;1375&quot;</span> <span class="ot">=</span> <span class="dv">33</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">39</span>),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2022&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">0</span>),</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2023&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;1150&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1260&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1450&quot;</span> <span class="ot">=</span> <span class="dv">0</span>),</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;2024&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;975&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1300&quot;</span> <span class="ot">=</span> <span class="dv">0</span>, <span class="st">&quot;1625&quot;</span> <span class="ot">=</span> <span class="dv">0</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="fu">historical_scenarios</span>(fmsy_rows) <span class="sc">|&gt;</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">f_year =</span> assessment_year <span class="sc">+</span> <span class="dv">1</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_assessment =</span> assessment_year, <span class="at">fmsy_assessment_catch_t =</span> catch_t,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_target_year =</span> f_year, <span class="at">fmsy_1200 =</span> kt_1200,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_1375 =</span> kt_1375, <span class="at">fmsy_1400 =</span> kt_1400</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">cols_label</span>(</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_assessment =</span> <span class="st">&quot;Assessment year&quot;</span>, <span class="at">fmsy_assessment_catch_t =</span> <span class="st">&quot;Realized catch (t)&quot;</span>,</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_target_year =</span> <span class="st">&quot;Fishing year&quot;</span>,</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_1200 =</span> <span class="st">&quot;1,200 kt&quot;</span>, <span class="at">fmsy_1375 =</span> <span class="st">&quot;1,375 kt&quot;</span>, <span class="at">fmsy_1400 =</span> <span class="st">&quot;1,400 kt&quot;</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_integer</span>(<span class="at">columns =</span> fmsy_assessment_catch_t) <span class="sc">|&gt;</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">tab_style</span>(</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">style =</span> gt<span class="sc">::</span><span class="fu">cell_text</span>(<span class="at">whitespace =</span> <span class="st">&quot;nowrap&quot;</span>),</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> gt<span class="sc">::</span><span class="fu">cells_body</span>(<span class="at">columns =</span> <span class="fu">c</span>(fmsy_1200, fmsy_1375, fmsy_1400))</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-historical-fmsy" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-historical-fmsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 9: Probability that fishing mortality in the catch scenario year exceeds FMSY.
+</figcaption>
+<div aria-describedby="tbl-historical-fmsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="nrlwmqoqsh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#nrlwmqoqsh table {
+font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+}
+#nrlwmqoqsh thead, #nrlwmqoqsh tbody, #nrlwmqoqsh tfoot, #nrlwmqoqsh tr, #nrlwmqoqsh td, #nrlwmqoqsh th {
+border-style: none;
+}
+#nrlwmqoqsh p {
+margin: 0;
+padding: 0;
+}
+#nrlwmqoqsh .gt_table {
+display: table;
+border-collapse: collapse;
+line-height: normal;
+margin-left: auto;
+margin-right: auto;
+color: #333333;
+font-size: 16px;
+font-weight: normal;
+font-style: normal;
+background-color: #FFFFFF;
+width: auto;
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #A8A8A8;
+border-right-style: none;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #A8A8A8;
+border-left-style: none;
+border-left-width: 2px;
+border-left-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_caption {
+padding-top: 4px;
+padding-bottom: 4px;
+}
+#nrlwmqoqsh .gt_title {
+color: #333333;
+font-size: 125%;
+font-weight: initial;
+padding-top: 4px;
+padding-bottom: 4px;
+padding-left: 5px;
+padding-right: 5px;
+border-bottom-color: #FFFFFF;
+border-bottom-width: 0;
+}
+#nrlwmqoqsh .gt_subtitle {
+color: #333333;
+font-size: 85%;
+font-weight: initial;
+padding-top: 3px;
+padding-bottom: 5px;
+padding-left: 5px;
+padding-right: 5px;
+border-top-color: #FFFFFF;
+border-top-width: 0;
+}
+#nrlwmqoqsh .gt_heading {
+background-color: #FFFFFF;
+text-align: center;
+border-bottom-color: #FFFFFF;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_bottom_border {
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_col_headings {
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_col_heading {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: normal;
+text-transform: inherit;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+vertical-align: bottom;
+padding-top: 5px;
+padding-bottom: 6px;
+padding-left: 5px;
+padding-right: 5px;
+overflow-x: hidden;
+}
+#nrlwmqoqsh .gt_column_spanner_outer {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: normal;
+text-transform: inherit;
+padding-top: 0;
+padding-bottom: 0;
+padding-left: 4px;
+padding-right: 4px;
+}
+#nrlwmqoqsh .gt_column_spanner_outer:first-child {
+padding-left: 0;
+}
+#nrlwmqoqsh .gt_column_spanner_outer:last-child {
+padding-right: 0;
+}
+#nrlwmqoqsh .gt_column_spanner {
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+vertical-align: bottom;
+padding-top: 5px;
+padding-bottom: 5px;
+overflow-x: hidden;
+display: inline-block;
+width: 100%;
+}
+#nrlwmqoqsh .gt_spanner_row {
+border-bottom-style: hidden;
+}
+#nrlwmqoqsh .gt_group_heading {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+text-transform: inherit;
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+vertical-align: middle;
+text-align: left;
+}
+#nrlwmqoqsh .gt_empty_group_heading {
+padding: 0.5px;
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+vertical-align: middle;
+}
+#nrlwmqoqsh .gt_from_md > :first-child {
+margin-top: 0;
+}
+#nrlwmqoqsh .gt_from_md > :last-child {
+margin-bottom: 0;
+}
+#nrlwmqoqsh .gt_row {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+margin: 10px;
+border-top-style: solid;
+border-top-width: 1px;
+border-top-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 1px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 1px;
+border-right-color: #D3D3D3;
+vertical-align: middle;
+overflow-x: hidden;
+}
+#nrlwmqoqsh .gt_stub {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+text-transform: inherit;
+border-right-style: solid;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+padding-left: 5px;
+padding-right: 5px;
+}
+#nrlwmqoqsh .gt_stub_row_group {
+color: #333333;
+background-color: #FFFFFF;
+font-size: 100%;
+font-weight: initial;
+text-transform: inherit;
+border-right-style: solid;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+padding-left: 5px;
+padding-right: 5px;
+vertical-align: top;
+}
+#nrlwmqoqsh .gt_row_group_first td {
+border-top-width: 2px;
+}
+#nrlwmqoqsh .gt_row_group_first th {
+border-top-width: 2px;
+}
+#nrlwmqoqsh .gt_summary_row {
+color: #333333;
+background-color: #FFFFFF;
+text-transform: inherit;
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#nrlwmqoqsh .gt_first_summary_row {
+border-top-style: solid;
+border-top-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_first_summary_row.thick {
+border-top-width: 2px;
+}
+#nrlwmqoqsh .gt_last_summary_row {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_grand_summary_row {
+color: #333333;
+background-color: #FFFFFF;
+text-transform: inherit;
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#nrlwmqoqsh .gt_first_grand_summary_row {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+border-top-style: double;
+border-top-width: 6px;
+border-top-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_last_grand_summary_row_top {
+padding-top: 8px;
+padding-bottom: 8px;
+padding-left: 5px;
+padding-right: 5px;
+border-bottom-style: double;
+border-bottom-width: 6px;
+border-bottom-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_striped {
+background-color: rgba(128, 128, 128, 0.05);
+}
+#nrlwmqoqsh .gt_table_body {
+border-top-style: solid;
+border-top-width: 2px;
+border-top-color: #D3D3D3;
+border-bottom-style: solid;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_footnotes {
+color: #333333;
+background-color: #FFFFFF;
+border-bottom-style: none;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 2px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_footnote {
+margin: 0px;
+font-size: 90%;
+padding-top: 4px;
+padding-bottom: 4px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#nrlwmqoqsh .gt_sourcenotes {
+color: #333333;
+background-color: #FFFFFF;
+border-bottom-style: none;
+border-bottom-width: 2px;
+border-bottom-color: #D3D3D3;
+border-left-style: none;
+border-left-width: 2px;
+border-left-color: #D3D3D3;
+border-right-style: none;
+border-right-width: 2px;
+border-right-color: #D3D3D3;
+}
+#nrlwmqoqsh .gt_sourcenote {
+font-size: 90%;
+padding-top: 4px;
+padding-bottom: 4px;
+padding-left: 5px;
+padding-right: 5px;
+}
+#nrlwmqoqsh .gt_left {
+text-align: left;
+}
+#nrlwmqoqsh .gt_center {
+text-align: center;
+}
+#nrlwmqoqsh .gt_right {
+text-align: right;
+font-variant-numeric: tabular-nums;
+}
+#nrlwmqoqsh .gt_font_normal {
+font-weight: normal;
+}
+#nrlwmqoqsh .gt_font_bold {
+font-weight: bold;
+}
+#nrlwmqoqsh .gt_font_italic {
+font-style: italic;
+}
+#nrlwmqoqsh .gt_super {
+font-size: 65%;
+}
+#nrlwmqoqsh .gt_footnote_marks {
+font-size: 75%;
+vertical-align: 0.4em;
+position: initial;
+}
+#nrlwmqoqsh .gt_asterisk {
+font-size: 100%;
+vertical-align: 0;
+}
+#nrlwmqoqsh .gt_indent_1 {
+text-indent: 5px;
+}
+#nrlwmqoqsh .gt_indent_2 {
+text-indent: 10px;
+}
+#nrlwmqoqsh .gt_indent_3 {
+text-indent: 15px;
+}
+#nrlwmqoqsh .gt_indent_4 {
+text-indent: 20px;
+}
+#nrlwmqoqsh .gt_indent_5 {
+text-indent: 25px;
+}
+#nrlwmqoqsh .katex-display {
+display: inline-flex !important;
+margin-bottom: 0.75em !important;
+}
+#nrlwmqoqsh div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -8132,70 +9161,70 @@ height: 0px !important;
 </section>
 <section id="retrospective-check-3" class="level3">
 <h3 class="anchored" data-anchor-id="retrospective-check-3">Retrospective check</h3>
-<p><a href="#tbl-retrospective-fmsy" class="quarto-xref">Table 8</a> pairs each forecast interpolated at realized catch with the later fishing mortality estimate for that year. The later estimates reuse the age-6 or age-mean values in the effort check above. Each outcome is classified against the fixed historical benchmark.</p>
+<p><a href="#tbl-retrospective-fmsy" class="quarto-xref">Table 10</a> pairs each forecast interpolated at realized catch with the later fishing mortality estimate for that year. The later estimates reuse the age-6 or age-mean values in the effort check above. Each outcome is classified against the fixed historical benchmark.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fmsy_reference <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">assessment_year =</span> <span class="dv">2018</span><span class="sc">:</span><span class="dv">2024</span>,</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">original_fmsy =</span> <span class="fu">c</span>(<span class="fl">0.79612</span>, <span class="fl">0.75873</span>, <span class="fl">0.45212</span>, <span class="fl">0.64343</span>, <span class="fl">0.68502</span>, <span class="fl">0.51669</span>, <span class="fl">0.62630</span>),</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">f_basis =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Age 6&quot;</span>, <span class="st">&quot;Mean across ages&quot;</span>), <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>))</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>fmsy_backtest <span class="ot">&lt;-</span> <span class="fu">realized_forecasts</span>(fmsy_rows) <span class="sc">|&gt;</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(fmsy_reference, <span class="at">by =</span> <span class="st">&quot;assessment_year&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(later_fit, assessment_year, <span class="at">later_f =</span> f_outcome),</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">&quot;assessment_year&quot;</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">above_fmsy =</span> later_f <span class="sc">&gt;</span> original_fmsy,</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">direction_agreed =</span> (probability <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">==</span> above_fmsy</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>fmsy_hits <span class="ot">&lt;-</span> <span class="fu">sum</span>(fmsy_backtest<span class="sc">$</span>direction_agreed)</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>fmsy_brier <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(fmsy_backtest<span class="sc">$</span>probability, fmsy_backtest<span class="sc">$</span>above_fmsy)</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>fmsy_brier_constant <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="fl">0.5</span>, fmsy_backtest<span class="sc">$</span>above_fmsy)</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>fmsy_brier_below <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="dv">0</span>, fmsy_backtest<span class="sc">$</span>above_fmsy)</span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>fmsy_backtest <span class="sc">|&gt;</span></span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">fmsy_outcome =</span> dplyr<span class="sc">::</span><span class="fu">if_else</span>(above_fmsy, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_fmsy_year =</span> catch_year, <span class="at">fmsy_realized_catch_t =</span> catch_t,</span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_forecast =</span> probability, f_basis, later_f, original_fmsy, fmsy_outcome</span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">cols_label</span>(</span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_fmsy_year =</span> <span class="st">&quot;Fishing year&quot;</span>, <span class="at">fmsy_realized_catch_t =</span> <span class="st">&quot;Realized catch (t)&quot;</span>,</span>
-<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_forecast =</span> <span class="st">&quot;Forecast chance above FMSY&quot;</span>, <span class="at">f_basis =</span> <span class="st">&quot;Later F measure&quot;</span>,</span>
-<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">later_f =</span> <span class="st">&quot;Later F (yr⁻¹)&quot;</span>, <span class="at">original_fmsy =</span> <span class="st">&quot;Historical FMSY (yr⁻¹)&quot;</span>,</span>
-<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_outcome =</span> <span class="st">&quot;Above FMSY?&quot;</span></span>
-<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_integer</span>(<span class="at">columns =</span> fmsy_realized_catch_t) <span class="sc">|&gt;</span></span>
-<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(later_f, original_fmsy), <span class="at">decimals =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_percent</span>(<span class="at">columns =</span> fmsy_forecast, <span class="at">decimals =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fmsy_reference <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">assessment_year =</span> <span class="dv">2018</span><span class="sc">:</span><span class="dv">2024</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">original_fmsy =</span> <span class="fu">c</span>(<span class="fl">0.79612</span>, <span class="fl">0.75873</span>, <span class="fl">0.45212</span>, <span class="fl">0.64343</span>, <span class="fl">0.68502</span>, <span class="fl">0.51669</span>, <span class="fl">0.62630</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">f_basis =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Age 6&quot;</span>, <span class="st">&quot;Mean across ages&quot;</span>), <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>fmsy_backtest <span class="ot">&lt;-</span> <span class="fu">realized_forecasts</span>(fmsy_rows) <span class="sc">|&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(fmsy_reference, <span class="at">by =</span> <span class="st">&quot;assessment_year&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(later_fit, assessment_year, <span class="at">later_f =</span> f_outcome),</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">&quot;assessment_year&quot;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">above_fmsy =</span> later_f <span class="sc">&gt;</span> original_fmsy,</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">direction_agreed =</span> (probability <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">==</span> above_fmsy</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>fmsy_hits <span class="ot">&lt;-</span> <span class="fu">sum</span>(fmsy_backtest<span class="sc">$</span>direction_agreed)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>fmsy_brier <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(fmsy_backtest<span class="sc">$</span>probability, fmsy_backtest<span class="sc">$</span>above_fmsy)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>fmsy_brier_constant <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="fl">0.5</span>, fmsy_backtest<span class="sc">$</span>above_fmsy)</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>fmsy_brier_below <span class="ot">&lt;-</span> <span class="fu">brier_score</span>(<span class="dv">0</span>, fmsy_backtest<span class="sc">$</span>above_fmsy)</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>fmsy_backtest <span class="sc">|&gt;</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">fmsy_outcome =</span> dplyr<span class="sc">::</span><span class="fu">if_else</span>(above_fmsy, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_fmsy_year =</span> catch_year, <span class="at">fmsy_realized_catch_t =</span> catch_t,</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_forecast =</span> probability, f_basis, later_f, original_fmsy, fmsy_outcome</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">cols_label</span>(</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">scored_fmsy_year =</span> <span class="st">&quot;Fishing year&quot;</span>, <span class="at">fmsy_realized_catch_t =</span> <span class="st">&quot;Realized catch (t)&quot;</span>,</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_forecast =</span> <span class="st">&quot;Forecast chance above FMSY&quot;</span>, <span class="at">f_basis =</span> <span class="st">&quot;Later F measure&quot;</span>,</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">later_f =</span> <span class="st">&quot;Later F (yr⁻¹)&quot;</span>, <span class="at">original_fmsy =</span> <span class="st">&quot;Historical FMSY (yr⁻¹)&quot;</span>,</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">fmsy_outcome =</span> <span class="st">&quot;Above FMSY?&quot;</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_integer</span>(<span class="at">columns =</span> fmsy_realized_catch_t) <span class="sc">|&gt;</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(later_f, original_fmsy), <span class="at">decimals =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>  gt<span class="sc">::</span><span class="fu">fmt_percent</span>(<span class="at">columns =</span> fmsy_forecast, <span class="at">decimals =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-retrospective-fmsy" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-retrospective-fmsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 8: Historical above-FMSY forecasts at realized catches and later Model 26.0 fishing mortality estimates.
+Table 10: Historical above-FMSY forecasts at realized catches and later Model 26.0 fishing mortality estimates.
 </figcaption>
 <div aria-describedby="tbl-retrospective-fmsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="fdmiaehkbo" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#fdmiaehkbo table {
+<div id="aziyaqovhq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#aziyaqovhq table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#fdmiaehkbo thead, #fdmiaehkbo tbody, #fdmiaehkbo tfoot, #fdmiaehkbo tr, #fdmiaehkbo td, #fdmiaehkbo th {
+#aziyaqovhq thead, #aziyaqovhq tbody, #aziyaqovhq tfoot, #aziyaqovhq tr, #aziyaqovhq td, #aziyaqovhq th {
 border-style: none;
 }
-#fdmiaehkbo p {
+#aziyaqovhq p {
 margin: 0;
 padding: 0;
 }
-#fdmiaehkbo .gt_table {
+#aziyaqovhq .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -8220,11 +9249,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_caption {
+#aziyaqovhq .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#fdmiaehkbo .gt_title {
+#aziyaqovhq .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -8235,7 +9264,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#fdmiaehkbo .gt_subtitle {
+#aziyaqovhq .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -8246,7 +9275,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#fdmiaehkbo .gt_heading {
+#aziyaqovhq .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -8257,12 +9286,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_bottom_border {
+#aziyaqovhq .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_col_headings {
+#aziyaqovhq .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -8276,7 +9305,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_col_heading {
+#aziyaqovhq .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -8295,7 +9324,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#fdmiaehkbo .gt_column_spanner_outer {
+#aziyaqovhq .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -8306,13 +9335,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#fdmiaehkbo .gt_column_spanner_outer:first-child {
+#aziyaqovhq .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#fdmiaehkbo .gt_column_spanner_outer:last-child {
+#aziyaqovhq .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#fdmiaehkbo .gt_column_spanner {
+#aziyaqovhq .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
@@ -8323,10 +9352,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#fdmiaehkbo .gt_spanner_row {
+#aziyaqovhq .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#fdmiaehkbo .gt_group_heading {
+#aziyaqovhq .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -8351,7 +9380,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#fdmiaehkbo .gt_empty_group_heading {
+#aziyaqovhq .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -8365,13 +9394,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#fdmiaehkbo .gt_from_md > :first-child {
+#aziyaqovhq .gt_from_md > :first-child {
 margin-top: 0;
 }
-#fdmiaehkbo .gt_from_md > :last-child {
+#aziyaqovhq .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#fdmiaehkbo .gt_row {
+#aziyaqovhq .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -8389,7 +9418,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#fdmiaehkbo .gt_stub {
+#aziyaqovhq .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -8401,7 +9430,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#fdmiaehkbo .gt_stub_row_group {
+#aziyaqovhq .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -8414,13 +9443,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#fdmiaehkbo .gt_row_group_first td {
+#aziyaqovhq .gt_row_group_first td {
 border-top-width: 2px;
 }
-#fdmiaehkbo .gt_row_group_first th {
+#aziyaqovhq .gt_row_group_first th {
 border-top-width: 2px;
 }
-#fdmiaehkbo .gt_summary_row {
+#aziyaqovhq .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -8429,14 +9458,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#fdmiaehkbo .gt_first_summary_row {
+#aziyaqovhq .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_first_summary_row.thick {
+#aziyaqovhq .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#fdmiaehkbo .gt_last_summary_row {
+#aziyaqovhq .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -8445,7 +9474,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_grand_summary_row {
+#aziyaqovhq .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -8454,7 +9483,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#fdmiaehkbo .gt_first_grand_summary_row {
+#aziyaqovhq .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -8463,7 +9492,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_last_grand_summary_row_top {
+#aziyaqovhq .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -8472,10 +9501,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_striped {
+#aziyaqovhq .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#fdmiaehkbo .gt_table_body {
+#aziyaqovhq .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -8483,7 +9512,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_footnotes {
+#aziyaqovhq .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -8496,7 +9525,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_footnote {
+#aziyaqovhq .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -8504,7 +9533,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#fdmiaehkbo .gt_sourcenotes {
+#aziyaqovhq .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -8517,64 +9546,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#fdmiaehkbo .gt_sourcenote {
+#aziyaqovhq .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#fdmiaehkbo .gt_left {
+#aziyaqovhq .gt_left {
 text-align: left;
 }
-#fdmiaehkbo .gt_center {
+#aziyaqovhq .gt_center {
 text-align: center;
 }
-#fdmiaehkbo .gt_right {
+#aziyaqovhq .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#fdmiaehkbo .gt_font_normal {
+#aziyaqovhq .gt_font_normal {
 font-weight: normal;
 }
-#fdmiaehkbo .gt_font_bold {
+#aziyaqovhq .gt_font_bold {
 font-weight: bold;
 }
-#fdmiaehkbo .gt_font_italic {
+#aziyaqovhq .gt_font_italic {
 font-style: italic;
 }
-#fdmiaehkbo .gt_super {
+#aziyaqovhq .gt_super {
 font-size: 65%;
 }
-#fdmiaehkbo .gt_footnote_marks {
+#aziyaqovhq .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#fdmiaehkbo .gt_asterisk {
+#aziyaqovhq .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#fdmiaehkbo .gt_indent_1 {
+#aziyaqovhq .gt_indent_1 {
 text-indent: 5px;
 }
-#fdmiaehkbo .gt_indent_2 {
+#aziyaqovhq .gt_indent_2 {
 text-indent: 10px;
 }
-#fdmiaehkbo .gt_indent_3 {
+#aziyaqovhq .gt_indent_3 {
 text-indent: 15px;
 }
-#fdmiaehkbo .gt_indent_4 {
+#aziyaqovhq .gt_indent_4 {
 text-indent: 20px;
 }
-#fdmiaehkbo .gt_indent_5 {
+#aziyaqovhq .gt_indent_5 {
 text-indent: 25px;
 }
-#fdmiaehkbo .katex-display {
+#aziyaqovhq .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#fdmiaehkbo div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#aziyaqovhq div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
