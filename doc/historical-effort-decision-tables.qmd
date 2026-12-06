@@ -263,19 +263,25 @@ ssb_kt <- stats::setNames(c(
   3778.746922235, 3525.666635204, 3227.769167819, 3057.012742259
 ), 1978:2026)
 
-biomass <- realized_forecasts(biomass_rows) |>
-  dplyr::mutate(ssb_year = catch_year + 1L) |>
-  dplyr::rowwise() |>
-  dplyr::mutate(
-    later_ssb = unname(ssb_kt[as.character(ssb_year)]),
-    mean_ssb = mean(ssb_kt[as.character(1978:(assessment_year - 1L))]),
-    printed_window_mean = mean(ssb_kt[as.character(1978:assessment_year)])
-  ) |>
-  dplyr::ungroup() |>
-  dplyr::mutate(
-    below_mean = later_ssb < mean_ssb,
-    direction_agreed = (probability > 0.5) == below_mean
-  )
+check_biomass_mean <- function(rows, years_after_catch) {
+  result <- realized_forecasts(rows) |>
+    dplyr::mutate(ssb_year = catch_year + years_after_catch) |>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      later_ssb = unname(ssb_kt[as.character(ssb_year)]),
+      mean_ssb = mean(ssb_kt[as.character(1978:(assessment_year - 1L))]),
+      printed_window_mean = mean(ssb_kt[as.character(1978:assessment_year)])
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(
+      below_mean = later_ssb < mean_ssb,
+      direction_agreed = (probability > 0.5) == below_mean
+    )
+  stopifnot(all(is.finite(result$later_ssb)), all(is.finite(result$mean_ssb)))
+  result
+}
+
+biomass <- check_biomass_mean(biomass_rows, years_after_catch = 1L)
 
 biomass_hits <- sum(biomass$direction_agreed)
 biomass_brier <- brier_score(biomass$probability, biomass$below_mean)
@@ -306,6 +312,83 @@ The more likely direction agreed with the later estimate in `r biomass_hits` of 
 The alternative 2024 archive forecast gives `r sprintf("%.1f%%", 100 * archive_probability)` at realized catch and a Brier score of `r sprintf("%.3f", biomass_archive_brier)`, with `r biomass_archive_hits` of `r nrow(biomass)` directional matches. Extending each benchmark through its assessment year changes `r window_changes` of the seven outcomes.
 
 The forecasts showed little probability skill in this comparison. The historical projections set fishing mortality to achieve the first-year catch and carried that rate forward. The check conditions on the realized first-year catch and uses later model estimates for the outcomes. Forecast errors can reflect differences in subsequent fishing, recruitment, biological schedules and the assessment fit. Seven year-to-year comparisons give limited evidence about calibration.
+
+### Second historical-mean row
+
+The second row forecasts spawning biomass four years after the catch scenario. For example, the 2018 assessment evaluated 2019 catches and forecast biomass in 2023. The 2023 outcomes table labels its second row as 2027. The decision-table definitions and archived projection code give 2028. [2023 definitions, Table 33](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2023/EBSPollock.pdf#page=85) · [Archived 2023 projection code](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2394-L2399)
+
+The Model 26.0 fit ends in 2026, giving four eligible assessments from 2018–2021 and fitted biomass outcomes from 2023–2026. The 2022–2024 assessments target 2027–2029, which are projection years in Model 26.0.
+
+@tbl-historical-biomass-second uses the original decision tables linked in @tbl-historical-effort and shows the probabilities and brackets for the three common catch scenarios. The realized catch in this table is the assessment-year total.
+
+```{r}
+#| label: tbl-historical-biomass-second
+#| tbl-cap: "Probability of spawning biomass below the historical mean four years after the catch scenario."
+
+biomass_second_rows <- list(
+  "2018" = c("1000" = 18, "1250" = 25, "1374" = 28, "1500" = 32),
+  "2019" = c("1000" = 24, "1250" = 31, "1387" = 36, "1500" = 39),
+  "2020" = c("1150" = 41, "1300" = 48, "1350" = 50, "1450" = 54),
+  "2021" = c("1000" = 54, "1150" = 62, "1300" = 70, "1375" = 73, "1450" = 76)
+)
+biomass_second <- check_biomass_mean(biomass_second_rows, years_after_catch = 4L)
+
+historical_scenarios(biomass_second_rows) |>
+  dplyr::left_join(dplyr::select(biomass_second, assessment_year, ssb_year), by = "assessment_year") |>
+  dplyr::select(
+    second_mean_assessment = assessment_year, second_mean_assessment_catch_t = catch_t,
+    second_mean_target_year = ssb_year, second_mean_1200 = kt_1200,
+    second_mean_1375 = kt_1375, second_mean_1400 = kt_1400
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    second_mean_assessment = "Assessment year",
+    second_mean_assessment_catch_t = "Realized catch (t)",
+    second_mean_target_year = "Biomass year",
+    second_mean_1200 = "1,200 kt", second_mean_1375 = "1,375 kt", second_mean_1400 = "1,400 kt"
+  ) |>
+  gt::fmt_integer(columns = second_mean_assessment_catch_t) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(second_mean_1200, second_mean_1375, second_mean_1400))
+  )
+```
+
+@tbl-retrospective-biomass-second scores each probability interpolated at the realized first-year catch. The original projections carried the fishing mortality implied by that catch forward. As in the first-row check, the later biomass estimate and the historical mean both come from the same 2026 fit. The mean uses 1978 through the year before each assessment, as in the archived decision code.
+
+```{r}
+#| label: tbl-retrospective-biomass-second
+#| tbl-cap: "Second below-mean row at realized first-year catches and the later Model 26.0 biomass estimates."
+
+biomass_second_hits <- sum(biomass_second$direction_agreed)
+biomass_second_brier <- brier_score(biomass_second$probability, biomass_second$below_mean)
+biomass_second_brier_constant <- brier_score(0.5, biomass_second$below_mean)
+biomass_second_brier_above <- brier_score(0, biomass_second$below_mean)
+biomass_second_window_changes <- sum(
+  biomass_second$below_mean != (biomass_second$later_ssb < biomass_second$printed_window_mean)
+)
+
+biomass_second |>
+  dplyr::mutate(second_mean_outcome = dplyr::if_else(below_mean, "Yes", "No")) |>
+  dplyr::select(
+    scored_second_mean_year = ssb_year, second_mean_catch_year = catch_year,
+    second_mean_catch_t = catch_t, second_mean_forecast = probability,
+    second_later_ssb = later_ssb, second_mean_ssb = mean_ssb, second_mean_outcome
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    scored_second_mean_year = "Biomass year", second_mean_catch_year = "Catch year",
+    second_mean_catch_t = "Realized catch (t)", second_mean_forecast = "Forecast chance below mean",
+    second_later_ssb = "Later biomass (kt)", second_mean_ssb = "Historical mean (kt)",
+    second_mean_outcome = "Below mean?"
+  ) |>
+  gt::fmt_integer(columns = c(second_mean_catch_t, second_later_ssb, second_mean_ssb)) |>
+  gt::fmt_percent(columns = second_mean_forecast, decimals = 1)
+```
+
+All four later biomass estimates were above their historical means. The forecasts favored that outcome in `r biomass_second_hits` of `r nrow(biomass_second)` cases. The 2020 assessment assigned a 51.1% chance of below-mean biomass in 2025, and the 2021 assessment assigned a 59.6% chance in 2026. Including the assessment year in the mean changes `r biomass_second_window_changes` outcome classifications.
+
+The Brier score was `r sprintf("%.3f", biomass_second_brier)`, compared with `r sprintf("%.3f", biomass_second_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", biomass_second_brier_above)` for always forecasting above the mean. With four fitted outcomes and none below the mean, this check only evaluates forecasts for years later estimated to be above the mean.
 
 ## Spawning biomass below BMSY
 
