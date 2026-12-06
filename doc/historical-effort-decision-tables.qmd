@@ -1291,6 +1291,43 @@ The first age-diversity row was the only one whose more likely outcome matched m
 
 Each grade describes four to seven fitted cases. The rows cover different outcomes, years and forecast horizons, and the comparisons all use estimates from the same later assessment fit.
 
+### Event-rate baseline
+
+The event-rate baseline gives every forecast for a row the same probability, equal to how often the event occurred in that row's fitted years. If the event occurred once in four years, the baseline gives it a 25% chance in all four years. This is the best constant probability for those years, chosen with hindsight. In @tbl-event-rate-brier, a negative difference means the original forecast had less probability error than the baseline.
+
+```{r}
+#| label: tbl-event-rate-brier
+#| tbl-cap: "Forecast Brier scores compared with a constant probability set to each row's fitted event rate."
+
+event_rate_grades <- decision_grades |>
+  dplyr::mutate(
+    event_rate = events / cases,
+    # Mean squared error for a constant probability equal to the binary event rate.
+    baseline_brier = event_rate * (1 - event_rate),
+    difference = brier - baseline_brier
+  )
+
+event_rate_grades |>
+  dplyr::transmute(
+    rate_row_link = row_link,
+    fitted_event_rate = sprintf("%d/%d (%.1f%%)", events, cases, 100 * event_rate),
+    rate_forecast_brier = brier,
+    rate_baseline_brier = baseline_brier,
+    rate_brier_difference = difference
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    rate_row_link = "Decision-table row", fitted_event_rate = "Fitted event rate",
+    rate_forecast_brier = "Forecast Brier", rate_baseline_brier = "Event-rate Brier",
+    rate_brier_difference = "Forecast minus baseline"
+  ) |>
+  gt::fmt_markdown(columns = rate_row_link) |>
+  gt::fmt_number(columns = c(rate_forecast_brier, rate_baseline_brier), decimals = 4) |>
+  gt::fmt_number(columns = rate_brier_difference, decimals = 4, force_sign = TRUE)
+```
+
+The first age-diversity row was the only one to beat this baseline. Its Brier score was **0.2327**, compared with **0.2449** for always giving the event a 3-in-7 chance. Six rows had zero fitted events. Their baseline therefore assigns a 0% chance and scores zero. Those rows show how the forecasts performed in years when the event stayed absent.
+
 ### Matched outcome-year comparison
 
 @tbl-matched-decision-rows compares each pair over the years covered by both rows. The first row was forecast closer to the outcome year. Each forecast keeps its own assessment, realized catch and benchmark. Matching the years gives both rows the same set of outcome years, while the information available at the time of each forecast still differs.
@@ -1367,6 +1404,8 @@ matched_decision_rows |>
 ```
 
 Both rows put each fitted outcome on the same side of their benchmarks in `r sum(matched_decision_rows$cases - matched_decision_rows$event_disagreements)` of `r sum(matched_decision_rows$cases)` comparisons. The historical-mean and BMSY comparisons therefore show how the forecasts performed when biomass stayed above the benchmark.
+
+For the shared years, the event-rate baseline also scores zero for the historical-mean and BMSY pairs. Age diversity fell below 1994 in two of the four shared years, giving a 50% baseline forecast and a Brier score of **0.250**. The first age-diversity row beat that score at **0.157**. The second scored **0.438**.
 
 - **Historical mean.** The direction tally gives one wrong mark whether a forecast puts 51% or 96% on the wrong outcome. The Brier score gives a bigger penalty to a more confident miss.
 
