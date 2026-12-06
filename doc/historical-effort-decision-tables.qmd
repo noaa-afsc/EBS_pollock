@@ -14,7 +14,7 @@ execute:
   message: false
 ---
 
-This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort and for spawning biomass below the historical mean or below the biomass at maximum sustainable yield (BMSY). The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
+This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort, spawning biomass below the historical mean or BMSY, and fishing mortality above FMSY. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
 
 ## Theoretical fishing effort
 
@@ -313,7 +313,7 @@ The forecasts showed little probability skill in this comparison. The historical
 
 This section uses the first below-*B*~MSY~ row in each decision table. Like the historical-mean row, it forecasts spawning biomass in the year after the catch scenario. For the 2023 assessment, the first row in Table 34 is printed as 2024. The decision-table definitions and archived model code place the forecast in 2025. [Archived 2023 projection code](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2393-L2396)
 
-The check uses the reported *B*~MSY~ point estimate from each assessment's reference-point section as a fixed threshold. It compares that value with the later spawning biomass estimate from the same 2026 Model 26.0 series used above. The 2026 assessment uses Tier 3 proxy reference points. For 2020, the archived report code selects Model 20.0a. The saved output reproduces the probabilities in Table 48 and gives the 2,257 kt benchmark. The decision-table discussion refers to Model 16.1. [2020 model selection](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/pm_20.R#L22-L39) · [2020 decision-table code](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/doc/tab.Rmd#L1019-L1035)
+The check uses the reported *B*~MSY~ point estimate from each assessment's reference-point section as a fixed threshold. It compares that value with the later spawning biomass estimate from the same 2026 Model 26.0 series used above. The 2026 assessment uses Tier 3 proxy reference points. For 2020, the archived report code selects Model 20.0a. The saved output reproduces the below-BMSY row in Table 48 and gives the 2,257 kt benchmark. The decision-table discussion refers to Model 16.1. [2020 model selection](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/pm_20.R#L22-L39) · [2020 decision-table code](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/doc/tab.Rmd#L1019-L1035)
 
 ### Historical decision tables
 
@@ -414,3 +414,105 @@ All seven later biomass estimates were above their assessment's *B*~MSY~. The fo
 The Brier score was `r sprintf("%.3f", bmsy_brier)`. A constant 50% forecast scores `r sprintf("%.3f", bmsy_brier_constant)`, and a constant forecast of above-*B*~MSY~ biomass scores `r sprintf("%.3f", bmsy_brier_above)` in this sample. Substituting the archived 2024 forecast gives `r sprintf("%.0f%%", 100 * bmsy_archive_probability)` at realized catch, a Brier score of `r sprintf("%.3f", bmsy_archive_brier)`, and `r bmsy_archive_hits` of `r nrow(bmsy_backtest)` directional matches.
 
 This sample shows how the forecasts scored when biomass stayed above the historical benchmarks. Evaluating how well they anticipate below-threshold outcomes requires a sample that includes such outcomes. The scores use later model-estimated biomass and depend on the original catch scenarios and the fixed reference points used for scoring. The outcome estimates can also change with assessment vintage. For example, the 2021 assessment estimated that year's biomass at about 1,800 kt, below the 2019 benchmark of 2,147 kt. The 2026 fit estimates 2,619 kt for the same year. [2021 assessment](https://apps-afsc.fisheries.noaa.gov/refm/docs/2021/EBSPollock.pdf#page=32)
+
+## Fishing mortality above FMSY
+
+### Forecast and benchmark
+
+The top decision-table row forecasts whether fishing mortality in the catch scenario year exceeds *F*~MSY~, the fishing mortality rate at maximum sustainable yield. The 2024 table also gives a separate row for the Tier 3 proxy *F*~35%~.
+
+The 2018–2020 ADMB code puts age-6 fishing mortality in the numerator and the saved `Fmsy` scalar in the denominator. The 2019 and 2020 code uses that ratio with projection selectivity normalized to a mean of one across ages. The 2021–2024 code uses mean fishing mortality across ages and compares it with the mean of the projected selectivity multiplied by `Fmsy`. With mean-one selectivity, the latter denominator equals `Fmsy`. The check uses the corresponding age-6 or age-mean estimate from the later Model 26.0 fit. [2020 decision code](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/src/pm.tpl#L1938-L1940) · [2020 selectivity code](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/src/pm.tpl#L2043-L2051) · [2021 decision code](https://github.com/afsc-assessments/ebswp_2023/blob/138e926998a086d47c2bcd48756bd02860610df6/src/pm.tpl#L2345-L2351) · [2021 selectivity code](https://github.com/afsc-assessments/ebswp_2023/blob/138e926998a086d47c2bcd48756bd02860610df6/src/pm.tpl#L2453-L2460)
+
+The benchmarks are the instantaneous `Fmsy` point estimates from the archived ADMB model reports, in per-year units. The Tier 1 summaries report exploitation rates, which use a different scale. For 2020, I used the forecast probabilities printed in Table 48 and the 0.45212 benchmark from the saved Model 20.0a base fit. The saved decision ratios use mean fishing mortality. Applying the saved age-6 selectivity to those ratios and their standard errors, with selectivity held fixed, approximates the printed probabilities. The later 2021 fishing mortality estimate is below the historical threshold at every age. [2020 model selection](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/pm_20.R#L22-L39) · [2020 decision-table code](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/doc/tab.Rmd#L1019-L1035)
+
+### Historical decision tables
+
+@tbl-historical-fmsy uses the same target catches, linear interpolation and probability brackets as the other rows. The source chapters are linked in @tbl-historical-effort. The scores use the reported whole-percent values, including entries displayed as 0%.
+
+```{r}
+#| label: tbl-historical-fmsy
+#| tbl-cap: "Probability that fishing mortality in the catch scenario year exceeds FMSY."
+
+fmsy_rows <- list(
+  "2018" = c("1000" = 0, "1250" = 0, "1374" = 0, "1500" = 1),
+  "2019" = c("1000" = 0, "1250" = 0, "1387" = 0, "1500" = 1),
+  "2020" = c("1150" = 13, "1300" = 25, "1350" = 29, "1450" = 36),
+  "2021" = c("1000" = 5, "1150" = 15, "1300" = 27, "1375" = 33, "1450" = 39),
+  "2022" = c("1150" = 0, "1300" = 0, "1450" = 0),
+  "2023" = c("1150" = 0, "1260" = 0, "1300" = 0, "1450" = 0),
+  "2024" = c("975" = 0, "1300" = 0, "1625" = 0)
+)
+
+historical_scenarios(fmsy_rows) |>
+  dplyr::mutate(f_year = assessment_year + 1L) |>
+  dplyr::select(
+    fmsy_assessment = assessment_year, fmsy_assessment_catch_t = catch_t,
+    fmsy_target_year = f_year, fmsy_1200 = kt_1200,
+    fmsy_1375 = kt_1375, fmsy_1400 = kt_1400
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    fmsy_assessment = "Assessment year", fmsy_assessment_catch_t = "Realized catch (t)",
+    fmsy_target_year = "Fishing year",
+    fmsy_1200 = "1,200 kt", fmsy_1375 = "1,375 kt", fmsy_1400 = "1,400 kt"
+  ) |>
+  gt::fmt_integer(columns = fmsy_assessment_catch_t) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(fmsy_1200, fmsy_1375, fmsy_1400))
+  )
+```
+
+For 2024, the Plan Team table and the Council-review working copy show 1% and 13% at 1,950 and 2,600 kt. The SAFE archive copy gives 0% across its catch grid. All versions give 0% at the three scenario catches and at the realized 2025 catch. [NPFMC SAFE archive, Table 38](https://files.npfmc.org/SAFE/2024/EBSpollock.pdf#page=96)
+
+### Retrospective check
+
+@tbl-retrospective-fmsy pairs each forecast interpolated at realized catch with the later fishing mortality estimate for that year. The later estimates reuse the age-6 or age-mean values in the effort check above. Each outcome is classified against the fixed historical benchmark.
+
+```{r}
+#| label: tbl-retrospective-fmsy
+#| tbl-cap: "Historical above-FMSY forecasts at realized catches and later Model 26.0 fishing mortality estimates."
+
+fmsy_reference <- tibble::tibble(
+  assessment_year = 2018:2024,
+  original_fmsy = c(0.79612, 0.75873, 0.45212, 0.64343, 0.68502, 0.51669, 0.62630),
+  f_basis = rep(c("Age 6", "Mean across ages"), c(3, 4))
+)
+
+fmsy_backtest <- realized_forecasts(fmsy_rows) |>
+  dplyr::left_join(fmsy_reference, by = "assessment_year") |>
+  dplyr::left_join(
+    dplyr::select(later_fit, assessment_year, later_f = f_outcome),
+    by = "assessment_year"
+  ) |>
+  dplyr::mutate(
+    above_fmsy = later_f > original_fmsy,
+    direction_agreed = (probability > 0.5) == above_fmsy
+  )
+
+fmsy_hits <- sum(fmsy_backtest$direction_agreed)
+fmsy_brier <- brier_score(fmsy_backtest$probability, fmsy_backtest$above_fmsy)
+fmsy_brier_constant <- brier_score(0.5, fmsy_backtest$above_fmsy)
+fmsy_brier_below <- brier_score(0, fmsy_backtest$above_fmsy)
+
+fmsy_backtest |>
+  dplyr::mutate(fmsy_outcome = dplyr::if_else(above_fmsy, "Yes", "No")) |>
+  dplyr::select(
+    scored_fmsy_year = catch_year, fmsy_realized_catch_t = catch_t,
+    fmsy_forecast = probability, f_basis, later_f, original_fmsy, fmsy_outcome
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    scored_fmsy_year = "Fishing year", fmsy_realized_catch_t = "Realized catch (t)",
+    fmsy_forecast = "Forecast chance above FMSY", f_basis = "Later F measure",
+    later_f = "Later F (yr⁻¹)", original_fmsy = "Historical FMSY (yr⁻¹)",
+    fmsy_outcome = "Above FMSY?"
+  ) |>
+  gt::fmt_integer(columns = fmsy_realized_catch_t) |>
+  gt::fmt_number(columns = c(later_f, original_fmsy), decimals = 3) |>
+  gt::fmt_percent(columns = fmsy_forecast, decimals = 1)
+```
+
+The forecasts favored below-*F*~MSY~ fishing mortality in all seven years, in agreement with the later estimates in `r fmsy_hits` of `r nrow(fmsy_backtest)` cases. The highest chance of exceeding the benchmark was 30.8% for 2021. Its later age-6 fishing mortality was 0.190 yr⁻¹ against the 0.452 yr⁻¹ historical benchmark.
+
+The Brier score was `r sprintf("%.3f", fmsy_brier)`, compared with `r sprintf("%.3f", fmsy_brier_constant)` for a constant 50% forecast. A constant below-*F*~MSY~ forecast scores `r sprintf("%.3f", fmsy_brier_below)` in this sample. Detecting exceedances remains untested here because all of the later point estimates are below the historical thresholds. These results depend on the original benchmark points and the common 2026 fit used to estimate each outcome. For example, the archived 2021 Model 20.0c fit estimated 2021 age-6 fishing mortality at 0.644 yr⁻¹, above the 2020 benchmark of 0.452 yr⁻¹. The 2026 fit estimates 0.190 yr⁻¹ for that year.
