@@ -14,7 +14,9 @@ execute:
   message: false
 ---
 
-This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort, spawning biomass, age composition, and fishing mortality above FMSY. The biomass checks cover the historical mean, catch-year biomass, BMSY, and B20%. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
+This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort, spawning biomass, age composition and diversity, and fishing mortality above FMSY. The biomass checks cover the historical mean, catch-year biomass, BMSY, and B20%. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
+
+Decision tables give the forecast chance of an outcome at several catch levels. When the actual catch falls between two levels, the check estimates the chance along a straight line between the listed chances. The direction check asks whether the outcome given more than a 50% chance agrees with the later estimate. The Brier score also accounts for how confident each forecast was. Lower scores are better, and a constant 50% forecast scores 0.250.
 
 ## Theoretical fishing effort
 
@@ -862,6 +864,124 @@ age15_backtest |>
 The forecasts favored an above-benchmark share in all four cases. The fitted shares were below the pooled benchmark in every case, so the direction favored by the forecasts matched the later outcome in `r age15_hits` of `r nrow(age15_backtest)` comparisons. The original-fit pooled benchmarks give the same classifications. A simple average of annual shares from the later fit would classify 2023 and 2026 as above the benchmark.
 
 The Brier score was `r sprintf("%.3f", age15_brier)`, compared with `r sprintf("%.3f", age15_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", age15_brier_below)` for always forecasting a below-benchmark share.
+
+## Age diversity in spawning biomass
+
+The first age-diversity row asks whether spawning weight will be more concentrated among age groups than it was in 1994. The index describes how evenly that weight is spread across ages. An index of 6 means the weight is spread as evenly as it would be across six equally represented age groups. The index falls toward 1 as a single age group dominates. Fish ages 15 and older form one group.
+
+This row looks one year beyond the catch scenario. The 2018 assessment, for example, evaluated 2019 catches and forecast diversity in 2020. All seven assessments from 2018 through 2024 have fitted outcomes, covering 2020–2026. The 2023 outcomes table prints 2024 for this row. Its definitions and the archived calculation specify 2025. [2023 decision definitions](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2023/EBSPollock.pdf#page=85) · [Archived projection timing](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L650-L652) · [Archived first-row calculation](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2400-L2402)
+
+@tbl-historical-diversity-first shows the same three catch levels and brackets as the other historical tables. Its realized catch column gives the assessment-year catch. The source decision tables are linked in @tbl-historical-effort. For the 2024 assessment, the Plan Team, Council-review and SAFE archive versions give a 0% forecast at every tabulated catch for this row. [2024 SAFE archive, Table 38](https://files.npfmc.org/SAFE/2024/EBSpollock.pdf#page=96)
+
+```{r}
+#| label: tbl-historical-diversity-first
+#| tbl-cap: "Probability that spawning-biomass age diversity is below its 1994 level in the year after the catch scenario."
+
+diversity_first_rows <- list(
+  "2018" = c("1000" = 0, "1250" = 0, "1374" = 0, "1500" = 0),
+  "2019" = c("1000" = 0, "1250" = 0, "1387" = 0, "1500" = 0),
+  "2020" = c("1150" = 0, "1300" = 0, "1350" = 0, "1450" = 0),
+  "2021" = c("1000" = 19, "1150" = 25, "1300" = 33, "1375" = 37, "1450" = 42),
+  "2022" = c("1150" = 77, "1300" = 80, "1450" = 83),
+  "2023" = c("1150" = 2, "1260" = 2, "1300" = 2, "1450" = 2),
+  "2024" = c("975" = 0, "1300" = 0, "1625" = 0)
+)
+
+diversity_first_forecasts <- realized_forecasts(diversity_first_rows) |>
+  dplyr::mutate(outcome_year = catch_year + 1L)
+
+historical_scenarios(diversity_first_rows) |>
+  dplyr::left_join(
+    dplyr::select(diversity_first_forecasts, assessment_year, outcome_year), by = "assessment_year"
+  ) |>
+  dplyr::select(
+    diversity_assessment = assessment_year, diversity_assessment_catch_t = catch_t,
+    diversity_target_year = outcome_year, diversity_1200 = kt_1200, diversity_1375 = kt_1375,
+    diversity_1400 = kt_1400
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    diversity_assessment = "Assessment year", diversity_assessment_catch_t = "Realized catch (t)",
+    diversity_target_year = "Outcome year", diversity_1200 = "1,200 kt", diversity_1375 = "1,375 kt",
+    diversity_1400 = "1,400 kt"
+  ) |>
+  gt::fmt_integer(columns = diversity_assessment_catch_t) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(diversity_1200, diversity_1375, diversity_1400))
+  )
+```
+
+@tbl-retrospective-diversity-first compares the forecast at the realized first-year catch with the age diversity estimated by the 2026 fit. To match the original calculation, it weights the fitted numbers of fish at the start of each outcome year using the spawning weights from the corresponding assessment year. It also accounts for the proportion of mature females at each age. The 1994 benchmark uses fitted numbers and weights for 1994. The calculation adds a small amount to each age group's contribution before converting the shares to an effective number of age groups. [Archived 1994 benchmark calculation](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2312-L2318)
+
+```{r}
+#| label: tbl-retrospective-diversity-first
+#| tbl-cap: "First age-diversity row at realized catches and the later fitted index, measured in effective age groups."
+
+# In the saved Model 26.0 fit, multiply N_at_age in the outcome year by spawn_output
+# in the weight year. Add 0.0001 kt to each age contribution and normalize to shares p.
+# Reproduce ADMB H as exp(-sum(p * log(p))). Both inputs use the 1994 year for the benchmark.
+diversity_1994 <- 5.913786945332602
+diversity_first_estimates <- tibble::tibble(
+  assessment_year = 2018:2024,
+  fitted_index = c(
+    7.919446261485, 6.727736406114, 4.879200823226, 4.611830861258,
+    5.179632336629, 6.316563358449, 7.784306201050
+  ),
+  outcome_weight_index = c(
+    7.839874722633, 7.319955454139, 5.090183662035, 4.798517644046,
+    5.381214508506, 6.468771114305, 7.907227064077
+  ),
+  # Use the archived wt_ssb terminal-year schedule and H(1994) for each original fit.
+  original_weight_index = c(
+    7.762052386788, 6.860506494582, 4.970491686320, 4.529900122631,
+    5.171081057119, 6.168026243954, 7.822571917201
+  ),
+  original_index_1994 = c(5.48793, 5.33868, 5.33963, 5.25303, 5.38689, 5.37373, 5.55499)
+)
+
+diversity_first_backtest <- diversity_first_forecasts |>
+  dplyr::left_join(diversity_first_estimates, by = "assessment_year") |>
+  dplyr::mutate(
+    benchmark_index = diversity_1994,
+    below_1994 = fitted_index < benchmark_index,
+    direction_agreed = (probability > 0.5) == below_1994
+  )
+stopifnot(all(is.finite(diversity_first_backtest$fitted_index)))
+
+diversity_first_hits <- sum(diversity_first_backtest$direction_agreed)
+diversity_first_brier <- brier_score(diversity_first_backtest$probability, diversity_first_backtest$below_1994)
+diversity_first_brier_constant <- brier_score(0.5, diversity_first_backtest$below_1994)
+diversity_first_brier_above <- brier_score(0, diversity_first_backtest$below_1994)
+diversity_first_weight_changes <- sum(with(
+  diversity_first_backtest, below_1994 != (outcome_weight_index < benchmark_index)
+))
+diversity_first_vintage_changes <- sum(with(
+  diversity_first_backtest, below_1994 != (original_weight_index < original_index_1994)
+))
+
+diversity_first_backtest |>
+  dplyr::mutate(diversity_below = dplyr::if_else(below_1994, "Yes", "No")) |>
+  dplyr::select(
+    scored_diversity_year = outcome_year, diversity_catch_year = catch_year,
+    diversity_catch_t = catch_t, diversity_forecast = probability,
+    later_diversity_index = fitted_index, diversity_benchmark = benchmark_index, diversity_below
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    scored_diversity_year = "Outcome year", diversity_catch_year = "Catch year",
+    diversity_catch_t = "Realized catch (t)", diversity_forecast = "Forecast chance below 1994",
+    later_diversity_index = "Later diversity index", diversity_benchmark = "1994 index",
+    diversity_below = "Below 1994?"
+  ) |>
+  gt::fmt_integer(columns = diversity_catch_t) |>
+  gt::fmt_percent(columns = diversity_forecast, decimals = 1) |>
+  gt::fmt_number(columns = c(later_diversity_index, diversity_benchmark), decimals = 2)
+```
+
+The more likely outcome matched the later fit in `r diversity_first_hits` of `r nrow(diversity_first_backtest)` comparisons. The later fit put 2022, 2023 and 2024 below the 1994 level. Only the forecast for 2024 favored a drop below that level, with an 80.2% chance at the realized catch. The original table reported 0% for 2022 at its bracketing catches, and the forecast for 2023 was 23.2% at realized catch.
+
+The Brier score was `r sprintf("%.3f", diversity_first_brier)`. The score was `r sprintf("%.3f", diversity_first_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", diversity_first_brier_above)` for always forecasting that diversity would stay at or above its 1994 level. Using outcome-year weights from the later fit changes `r diversity_first_weight_changes` above-or-below classifications. Using each original assessment's weights and its own 1994 benchmark changes `r diversity_first_vintage_changes`.
 
 ## Fishing mortality above FMSY
 
