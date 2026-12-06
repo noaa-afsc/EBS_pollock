@@ -14,7 +14,7 @@ execute:
   message: false
 ---
 
-This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort, spawning biomass, and fishing mortality above FMSY. The biomass checks cover the historical mean, catch-year biomass, BMSY, and B20%. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
+This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort, spawning biomass, age composition, and fishing mortality above FMSY. The biomass checks cover the historical mean, catch-year biomass, BMSY, and B20%. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
 
 ## Theoretical fishing effort
 
@@ -765,6 +765,103 @@ b20_backtest |>
 The forecasts favored above-threshold biomass in all six cases, matching the later estimates in `r b20_hits` of `r nrow(b20_backtest)` cases. The largest forecast chance of falling below the threshold was 4.7% in the 2021 assessment for biomass in 2024.
 
 The Brier score was `r sprintf("%.4f", b20_brier)`, compared with `r sprintf("%.4f", b20_brier_constant)` for a constant 50% forecast and `r sprintf("%.4f", b20_brier_above)` for always forecasting above *B*~20%~. Performance on below-threshold outcomes remains untested in this sample.
+
+## Age 1–5 proportion above the long-term mean
+
+The archived ADMB calculation compares the ratio of age 1–5 fish to age 6+ fish in the final projection year with the corresponding ratio of historical counts pooled from 1964 through the assessment year. The comparison gives the same result when expressed as the share of all fish at ages 1–5. Each share uses numbers of fish, including the oldest plus group in the total. [Historical counts in the ADMB code](https://github.com/afsc-assessments/ebswp_2023/blob/771e4c5e75b3eca4edf9c97712fc5a108d4d13e2/src/pm.tpl#L1814-L1830) · [Forecast ratio in the ADMB code](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2407-L2408)
+
+The archived runs use five projection years. The years printed next to this row's probabilities precede the model targets. For example, the 2018 table prints 2021, while the code evaluates 2023. The archived ratios and standard errors reproduce the published probabilities after rounding. Scoring therefore uses the 2018–2021 assessments and fitted outcomes for 2023–2026. The 2022–2024 assessments target 2027–2029, beyond the fitted period. [Projection setup](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L650-L652) · [Five-year projection control](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/control.dat#L73-L74) · [2020 decision-table code](https://github.com/afsc-assessments/ebswp_2023/blob/e3f265d757bb3b9177cb9e2005319c8a2e6a77d8/doc/tab.Rmd#L1033-L1040)
+
+@tbl-historical-age15 shows the common catch scenarios and probability brackets for the four assessments with fitted outcomes. Its realized catch column gives the assessment-year total. The original decision tables are linked in @tbl-historical-effort.
+
+```{r}
+#| label: tbl-historical-age15
+#| tbl-cap: "Probability that the age 1–5 share in the fifth projection year exceeds its historical pooled share."
+
+age15_rows <- list(
+  "2018" = c("1000" = 54, "1250" = 63, "1374" = 67, "1500" = 70),
+  "2019" = c("1000" = 68, "1250" = 75, "1387" = 79, "1500" = 81),
+  "2020" = c("1150" = 76, "1300" = 80, "1350" = 81, "1450" = 83),
+  "2021" = c("1000" = 78, "1150" = 82, "1300" = 85, "1375" = 86, "1450" = 87)
+)
+
+age15_forecasts <- realized_forecasts(age15_rows) |>
+  dplyr::mutate(outcome_year = assessment_year + 5L)
+
+historical_scenarios(age15_rows) |>
+  dplyr::left_join(dplyr::select(age15_forecasts, assessment_year, outcome_year), by = "assessment_year") |>
+  dplyr::select(
+    age15_assessment = assessment_year, age15_assessment_catch_t = catch_t,
+    age15_target_year = outcome_year, age15_1200 = kt_1200, age15_1375 = kt_1375, age15_1400 = kt_1400
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    age15_assessment = "Assessment year", age15_assessment_catch_t = "Realized catch (t)",
+    age15_target_year = "Outcome year", age15_1200 = "1,200 kt", age15_1375 = "1,375 kt",
+    age15_1400 = "1,400 kt"
+  ) |>
+  gt::fmt_integer(columns = age15_assessment_catch_t) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(age15_1200, age15_1375, age15_1400))
+  )
+```
+
+@tbl-retrospective-age15 scores the forecast interpolated at realized catch in the first projection year. The projections carried the fishing mortality implied by that catch forward. The check uses the sex-combined age counts in the saved Model 26.0 fit's `quantities$N_at_age` array for both the outcome and the pooled historical benchmark. The original-fit benchmark comes from the historical counts in the archived ADMB reports. Both benchmarks end at the assessment year for each comparison.
+
+```{r}
+#| label: tbl-retrospective-age15
+#| tbl-cap: "Forecasts of an above-benchmark age 1–5 share at realized catches and later fitted age composition."
+
+age15_counts <- tibble::tibble(
+  assessment_year = 2018:2021,
+  # Outcome-year and pooled historical abundance, from the saved 2026 fit.
+  outcome_young = c(35870.647791895, 53154.234841267, 50937.436938260, 61686.078756572),
+  outcome_older = c(2930.352388165, 8458.462442910, 7276.795361402, 5190.309225506),
+  fitted_young = c(2387338.229171729, 2488587.125404464, 2558896.945557706, 2609815.406479853),
+  fitted_older = c(184997.005775223, 191210.008029605, 196446.524301981, 199872.525983150),
+  # The N block in each assessment's archived pm.rep gives the original pooled counts.
+  original_young = c(2342621.171, 2411136.171, 2473053.595, 2390613.363),
+  original_older = c(162782.224399, 178417.133893, 188563.378617, 168349.110956)
+)
+
+age15_backtest <- age15_forecasts |>
+  dplyr::left_join(age15_counts, by = "assessment_year") |>
+  dplyr::mutate(
+    fitted_share = outcome_young / (outcome_young + outcome_older),
+    pooled_share = fitted_young / (fitted_young + fitted_older),
+    original_share = original_young / (original_young + original_older),
+    above_pooled = fitted_share > pooled_share,
+    direction_agreed = (probability > 0.5) == above_pooled
+  )
+stopifnot(all(is.finite(age15_backtest$fitted_share)), all(is.finite(age15_backtest$pooled_share)))
+
+age15_hits <- sum(age15_backtest$direction_agreed)
+age15_brier <- brier_score(age15_backtest$probability, age15_backtest$above_pooled)
+age15_brier_constant <- brier_score(0.5, age15_backtest$above_pooled)
+age15_brier_below <- brier_score(0, age15_backtest$above_pooled)
+age15_backtest |>
+  dplyr::mutate(age15_outcome = dplyr::if_else(above_pooled, "Yes", "No")) |>
+  dplyr::select(
+    scored_age15_year = outcome_year, age15_catch_year = catch_year,
+    age15_catch_t = catch_t, age15_forecast = probability, age15_fitted_share = fitted_share,
+    age15_pooled_share = pooled_share, age15_original_share = original_share, age15_outcome
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    scored_age15_year = "Outcome year", age15_catch_year = "Catch year",
+    age15_catch_t = "Realized catch (t)", age15_forecast = "Forecast chance above benchmark",
+    age15_fitted_share = "Later fitted share", age15_pooled_share = "2026-fit benchmark",
+    age15_original_share = "Original-fit benchmark", age15_outcome = "Above benchmark?"
+  ) |>
+  gt::fmt_integer(columns = age15_catch_t) |>
+  gt::fmt_percent(columns = age15_forecast, decimals = 1) |>
+  gt::fmt_percent(columns = c(age15_fitted_share, age15_pooled_share, age15_original_share), decimals = 2)
+```
+
+The forecasts favored an above-benchmark share in all four cases. The fitted shares were below the pooled benchmark in every case, so the direction favored by the forecasts matched the later outcome in `r age15_hits` of `r nrow(age15_backtest)` comparisons. The original-fit pooled benchmarks give the same classifications. A simple average of annual shares from the later fit would classify 2023 and 2026 as above the benchmark.
+
+The Brier score was `r sprintf("%.3f", age15_brier)`, compared with `r sprintf("%.3f", age15_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", age15_brier_below)` for always forecasting a below-benchmark share.
 
 ## Fishing mortality above FMSY
 
