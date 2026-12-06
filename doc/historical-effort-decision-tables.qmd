@@ -1425,7 +1425,15 @@ available_rate_grades |>
   gt::fmt_number(columns = available_difference, decimals = 4, force_sign = TRUE)
 ```
 
-Using the full history, **`r sum(with(available_rate_grades, brier < available_brier))` of `r nrow(available_rate_grades)`** forecasts beat their baseline. Starting in 1978, **`r sum(with(available_rate_grades, brier < recent_history_brier))`** beat it, the below-B20% row and the first age-diversity row. In the longer history, years before 1978 raise the rates of below-mean and below-BMSY biomass. That change accounts for the differences in which rows beat their baselines.
+Using the full history, **`r sum(with(available_rate_grades, brier < available_brier))` of `r nrow(available_rate_grades)`** rows beat their baseline. Starting in 1978, **`r sum(with(available_rate_grades, brier < recent_history_brier))`** beat it, the below-B20% row and the first age-diversity row.
+
+#### Why the start year matters
+
+The start year changes the baseline probabilities. The decision-table probabilities and the outcomes used to score them stay the same. In the fitted histories, spawning biomass was below the historical mean or below BMSY more often before 1978. Starting in 1978 lowers the baseline probabilities for those events. Every scored outcome for the three rows that switch was above its biomass benchmark. Giving less chance to biomass being below the benchmark reduces the baseline's error and makes it harder to beat.
+
+Take the second BMSY row from the 2018 assessment. That assessment estimated biomass below BMSY in 25 of 55 years (45.5%) starting in 1964 and in 11 of 41 years (26.8%) starting in 1978. Biomass was below BMSY in all 14 years dropped from the baseline. The decision table gave a 30.8% chance that biomass would be below BMSY in 2021 at the realized 2019 catch. The later fit put 2021 biomass above BMSY. For this outcome, assigning a lower probability to being below BMSY gives a smaller squared error. The 1978 baseline's error was 0.072, the decision table's was 0.095, and the 1964 baseline's was 0.207. See @tbl-retrospective-bmsy-second.
+
+Across all six cases for the second BMSY row, the decision table's Brier score of 0.1248 beats the 1964 baseline's 0.2513 and trails the 1978 baseline's 0.1231. The first BMSY row and the second historical-mean row also switch from beating the baseline to trailing it, which brings the count from five to two.
 
 ### Matched outcome-year comparison
 
