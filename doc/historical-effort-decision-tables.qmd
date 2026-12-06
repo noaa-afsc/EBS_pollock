@@ -983,6 +983,117 @@ The more likely outcome matched the later fit in `r diversity_first_hits` of `r 
 
 The Brier score was `r sprintf("%.3f", diversity_first_brier)`. The score was `r sprintf("%.3f", diversity_first_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", diversity_first_brier_above)` for always forecasting that diversity would stay at or above its 1994 level. Using outcome-year weights from the later fit changes `r diversity_first_weight_changes` above-or-below classifications. Using each original assessment's weights and its own 1994 benchmark changes `r diversity_first_vintage_changes`.
 
+### Second age-diversity row
+
+The second row looks four years beyond the catch scenario. It asks whether spawning weight will be more concentrated among age groups than it was in 1994. For example, the 2018 assessment evaluated 2019 catches and forecast age diversity in 2023, the final year of its five-year projection. The 2023 outcomes table prints 2027, while its definitions and the archived calculation specify 2028. [2023 decision definitions](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2023/EBSPollock.pdf#page=85) · [Archived projection timing](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L650-L652) · [Five-year projection control](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/control.dat#L73-L74) · [Archived second-row calculation](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2403-L2405)
+
+The 2018–2021 assessments have fitted outcomes for 2023–2026. The 2022–2024 assessments target 2027–2029, beyond the fitted period. @tbl-historical-diversity-second shows the same three catch levels and brackets for the four eligible assessments. Its realized catch column gives each assessment year's catch. The source decision tables are linked in @tbl-historical-effort.
+
+```{r}
+#| label: tbl-historical-diversity-second
+#| tbl-cap: "Probability that spawning-biomass age diversity is below its 1994 level four years after the catch scenario."
+
+diversity_second_rows <- list(
+  "2018" = c("1000" = 3, "1250" = 6, "1374" = 7, "1500" = 9),
+  "2019" = c("1000" = 5, "1250" = 9, "1387" = 12, "1500" = 15),
+  "2020" = c("1150" = 8, "1300" = 11, "1350" = 12, "1450" = 14),
+  "2021" = c("1000" = 24, "1150" = 35, "1300" = 48, "1375" = 54, "1450" = 60)
+)
+
+diversity_second_forecasts <- realized_forecasts(diversity_second_rows) |>
+  dplyr::mutate(outcome_year = catch_year + 4L)
+
+historical_scenarios(diversity_second_rows) |>
+  dplyr::left_join(
+    dplyr::select(diversity_second_forecasts, assessment_year, outcome_year), by = "assessment_year"
+  ) |>
+  dplyr::select(
+    second_diversity_assessment = assessment_year, second_diversity_assessment_catch_t = catch_t,
+    second_diversity_target_year = outcome_year, second_diversity_1200 = kt_1200,
+    second_diversity_1375 = kt_1375, second_diversity_1400 = kt_1400
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    second_diversity_assessment = "Assessment year", second_diversity_assessment_catch_t = "Realized catch (t)",
+    second_diversity_target_year = "Outcome year", second_diversity_1200 = "1,200 kt",
+    second_diversity_1375 = "1,375 kt", second_diversity_1400 = "1,400 kt"
+  ) |>
+  gt::fmt_integer(columns = second_diversity_assessment_catch_t) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(second_diversity_1200, second_diversity_1375, second_diversity_1400))
+  )
+```
+
+@tbl-retrospective-diversity-second estimates the forecast chance at the catch that actually occurred in the first projection year. The original projections carried forward the fishing mortality implied by that catch. The fitted comparison uses the same calculation and 1994 benchmark as the first-row check. An index below 5.91 means spawning weight was more concentrated among ages than it was in 1994.
+
+```{r}
+#| label: tbl-retrospective-diversity-second
+#| tbl-cap: "Second age-diversity row at realized catches and the later fitted index, measured in effective age groups."
+
+# Use the same index as the first row, with fitted numbers from the fifth projection year.
+diversity_second_estimates <- tibble::tibble(
+  assessment_year = 2018:2021,
+  fitted_index = c(4.818706962899, 5.311437562093, 6.408634347103, 7.924619578011),
+  original_weight_index = c(4.533494503676, 5.222897195404, 6.254512455785, 7.771078485650)
+)
+
+diversity_second_backtest <- diversity_second_forecasts |>
+  dplyr::left_join(diversity_second_estimates, by = "assessment_year") |>
+  dplyr::left_join(
+    dplyr::select(diversity_first_estimates, assessment_year, original_index_1994),
+    by = "assessment_year"
+  ) |>
+  dplyr::left_join(
+    dplyr::select(diversity_first_backtest, outcome_year, outcome_weight_index),
+    by = "outcome_year"
+  ) |>
+  dplyr::mutate(
+    benchmark_index = diversity_1994,
+    below_1994 = fitted_index < benchmark_index,
+    direction_agreed = (probability > 0.5) == below_1994
+  )
+stopifnot(
+  all(is.finite(diversity_second_backtest$fitted_index)),
+  all(is.finite(diversity_second_backtest$outcome_weight_index)),
+  all(is.finite(diversity_second_backtest$original_index_1994))
+)
+
+diversity_second_hits <- sum(diversity_second_backtest$direction_agreed)
+diversity_second_brier <- brier_score(diversity_second_backtest$probability, diversity_second_backtest$below_1994)
+diversity_second_brier_constant <- brier_score(0.5, diversity_second_backtest$below_1994)
+diversity_second_brier_above <- brier_score(0, diversity_second_backtest$below_1994)
+diversity_second_weight_changes <- sum(with(
+  diversity_second_backtest, below_1994 != (outcome_weight_index < benchmark_index)
+))
+diversity_second_vintage_changes <- sum(with(
+  diversity_second_backtest, below_1994 != (original_weight_index < original_index_1994)
+))
+
+diversity_second_backtest |>
+  dplyr::mutate(second_diversity_below = dplyr::if_else(below_1994, "Yes", "No")) |>
+  dplyr::select(
+    scored_second_diversity_year = outcome_year, second_diversity_catch_year = catch_year,
+    second_diversity_catch_t = catch_t, second_diversity_forecast = probability,
+    later_second_diversity_index = fitted_index, second_diversity_benchmark = benchmark_index,
+    second_diversity_below
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    scored_second_diversity_year = "Outcome year", second_diversity_catch_year = "Catch year",
+    second_diversity_catch_t = "Realized catch (t)", second_diversity_forecast = "Forecast chance below 1994",
+    later_second_diversity_index = "Later diversity index", second_diversity_benchmark = "1994 index",
+    second_diversity_below = "Below 1994?"
+  ) |>
+  gt::fmt_integer(columns = second_diversity_catch_t) |>
+  gt::fmt_percent(columns = second_diversity_forecast, decimals = 1) |>
+  gt::fmt_number(columns = c(later_second_diversity_index, second_diversity_benchmark), decimals = 2)
+```
+
+All four forecasts favored diversity staying at or above its 1994 level. That direction agreed with the later fit in `r diversity_second_hits` of `r nrow(diversity_second_backtest)` cases. The fitted index was below the benchmark in 2023 and 2024, when the forecasts gave it only a 7.6% and 11.6% chance, respectively. It was above the benchmark in 2025 and 2026.
+
+The Brier score was `r sprintf("%.3f", diversity_second_brier)`, compared with `r sprintf("%.3f", diversity_second_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", diversity_second_brier_above)` for always forecasting at or above the 1994 benchmark. The two missed low-diversity years account for most of the error. Using outcome-year weights from the later fit changes `r diversity_second_weight_changes` above-or-below classifications. Using each original assessment's weights and 1994 benchmark changes `r diversity_second_vintage_changes`.
+
 ## Fishing mortality above FMSY
 
 ### Forecast and benchmark
