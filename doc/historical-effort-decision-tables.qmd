@@ -1195,3 +1195,98 @@ fmsy_backtest |>
 The forecasts favored below-*F*~MSY~ fishing mortality in all seven years, in agreement with the later estimates in `r fmsy_hits` of `r nrow(fmsy_backtest)` cases. The highest chance of exceeding the benchmark was 30.8% for 2021. Its later age-6 fishing mortality was 0.190 yr⁻¹ against the 0.452 yr⁻¹ historical benchmark.
 
 The Brier score was `r sprintf("%.3f", fmsy_brier)`, compared with `r sprintf("%.3f", fmsy_brier_constant)` for a constant 50% forecast. A constant below-*F*~MSY~ forecast scores `r sprintf("%.3f", fmsy_brier_below)` in this sample. Detecting exceedances remains untested here because all of the later point estimates are below the historical thresholds. These results depend on the original benchmark points and the common 2026 fit used to estimate each outcome. For example, the archived 2021 Model 20.0c fit estimated 2021 age-6 fishing mortality at 0.644 yr⁻¹, above the 2020 benchmark of 0.452 yr⁻¹. The 2026 fit estimates 0.190 yr⁻¹ for that year.
+
+## Conclusion
+
+The probability grade compares each Brier score with 0.250, the score for giving every event a 50% chance. Lower is better. The direction grade counts how often the forecast's more likely outcome matched the later fit. Its comparison rule always picks the most common fitted outcome for that row. The rule uses the same cases being graded, so it describes how well that simple choice would have worked in this sample.
+
+@tbl-decision-table-grades uses the primary table versions and the fitted outcomes from each check. “Fitted events” counts how often the condition named in the row occurred. Each row links to the checks at realized catches.
+
+```{r}
+#| label: tbl-decision-table-grades
+#| tbl-cap: "Probability and direction grades for the 11 decision-table rows."
+
+grade_row <- function(label, anchor, forecasts, event) {
+  outcome <- forecasts[[event]]
+  cases <- length(outcome)
+  events <- sum(outcome)
+  tibble::tibble(
+    row_link = sprintf("[%s](#%s)", label, anchor),
+    cases = cases,
+    events = events,
+    brier = brier_score(forecasts$probability, outcome),
+    matches = sum(forecasts$direction_agreed),
+    common_matches = max(events, cases - events)
+  )
+}
+
+grade_difference <- function(improvement) {
+  dplyr::case_when(
+    improvement > 0 ~ "Better",
+    improvement < 0 ~ "Worse",
+    TRUE ~ "Tied"
+  )
+}
+
+decision_grades <- dplyr::bind_rows(
+  grade_row("Higher theoretical fishing effort", "tbl-retrospective-effort",
+            retrospective, "increase"),
+  grade_row("Biomass below historical mean, first row", "tbl-retrospective-biomass",
+            biomass, "below_mean"),
+  grade_row("Biomass below historical mean, second row", "tbl-retrospective-biomass-second",
+            biomass_second, "below_mean"),
+  grade_row("Biomass below catch-year biomass", "tbl-retrospective-catch-biomass",
+            catch_biomass, "decline"),
+  grade_row("Biomass below BMSY, first row", "tbl-retrospective-bmsy",
+            bmsy_backtest, "below_bmsy"),
+  grade_row("Biomass below BMSY, second row", "tbl-retrospective-bmsy-second",
+            bmsy_second_backtest, "below_bmsy"),
+  grade_row("Biomass below B20%", "tbl-retrospective-b20",
+            b20_backtest, "below_b20"),
+  grade_row("Age 1–5 share above its historical benchmark", "tbl-retrospective-age15",
+            age15_backtest, "above_pooled"),
+  grade_row("Age diversity below 1994, first row", "tbl-retrospective-diversity-first",
+            diversity_first_backtest, "below_1994"),
+  grade_row("Age diversity below 1994, second row", "tbl-retrospective-diversity-second",
+            diversity_second_backtest, "below_1994"),
+  grade_row("Fishing mortality above FMSY", "tbl-retrospective-fmsy",
+            fmsy_backtest, "above_fmsy")
+) |>
+  dplyr::mutate(
+    probability_grade = grade_difference(0.25 - brier),
+    direction_grade = grade_difference(matches - common_matches)
+  )
+
+both_outcomes <- decision_grades$events > 0L & decision_grades$events < decision_grades$cases
+
+decision_grades |>
+  dplyr::transmute(
+    grade_row_link = row_link,
+    grade_events = sprintf("%d/%d", events, cases),
+    grade_brier = brier,
+    grade_probability = probability_grade,
+    grade_matches = sprintf("%d/%d", matches, cases),
+    grade_common_matches = sprintf("%d/%d", common_matches, cases),
+    grade_direction = direction_grade
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    grade_row_link = "Decision-table row", grade_events = "Fitted events",
+    grade_brier = "Brier score", grade_probability = "Brier grade",
+    grade_matches = "Direction matches", grade_common_matches = "Common-outcome matches",
+    grade_direction = "Direction grade"
+  ) |>
+  gt::fmt_markdown(columns = grade_row_link) |>
+  gt::fmt_number(columns = grade_brier, decimals = 3) |>
+  gt::fmt_number(columns = grade_brier, rows = grade_brier < 0.001, decimals = 4) |>
+  gt::cols_align(
+    align = "center",
+    columns = c(grade_events, grade_probability, grade_matches, grade_common_matches, grade_direction)
+  )
+```
+
+`r sum(decision_grades$probability_grade == "Better")` of the `r nrow(decision_grades)` rows beat a 50–50 forecast. Among the `r sum(both_outcomes)` rows where both outcomes occurred, only the catch-year biomass and first age-diversity rows beat 50–50, and both gains were small. The lowest scores came from two rows where biomass stayed above its B20% threshold and fishing mortality stayed below FMSY in every fitted case. Checking whether those rows give an early warning requires fitted years when the thresholds are crossed.
+
+The first age-diversity row was the only one whose more likely outcome matched more often than the common-outcome rule. It still flagged only one of the three below-1994 years. The first historical-mean row flagged both years that fell below the mean, but it also gave high chances of a drop in two years that the later fit put above the mean. Those two confident misses help explain its higher Brier score despite five correct direction calls.
+
+Each grade describes four to seven fitted cases. The rows cover different outcomes, years and forecast horizons, and the comparisons all use estimates from the same later assessment fit.

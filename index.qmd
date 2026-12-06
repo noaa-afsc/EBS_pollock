@@ -35,6 +35,8 @@ accessibility review remains pending.
 the September 2026 assessment developments, preparation checklist, and
 2025 activities. These documents retain their historical context.
 
+[Historical decision-table performance](doc/historical-effort-decision-tables.qmd#theoretical-fishing-effort)
+
 ## Weight-at-age development comparisons
 
 [Doubling 2025–2026 BTS observation CVs](2026/weight-at-age-bts-cv-sensitivity.qmd)
