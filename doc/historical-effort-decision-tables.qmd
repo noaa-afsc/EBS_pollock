@@ -14,7 +14,7 @@ execute:
   message: false
 ---
 
-This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort, spawning biomass below the historical mean or BMSY, and fishing mortality above FMSY. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
+This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort, spawning biomass relative to its historical mean, catch-year biomass, and BMSY, and fishing mortality above FMSY. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
 
 ## Theoretical fishing effort
 
@@ -389,6 +389,89 @@ biomass_second |>
 All four later biomass estimates were above their historical means. The forecasts favored that outcome in `r biomass_second_hits` of `r nrow(biomass_second)` cases. The 2020 assessment assigned a 51.1% chance of below-mean biomass in 2025, and the 2021 assessment assigned a 59.6% chance in 2026. Including the assessment year in the mean changes `r biomass_second_window_changes` outcome classifications.
 
 The Brier score was `r sprintf("%.3f", biomass_second_brier)`, compared with `r sprintf("%.3f", biomass_second_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", biomass_second_brier_above)` for always forecasting above the mean. With four fitted outcomes and none below the mean, this check only evaluates forecasts for years later estimated to be above the mean.
+
+## Spawning biomass below catch-year biomass
+
+This row forecasts whether spawning biomass four years after the catch scenario will be below spawning biomass in the catch year. The archived ADMB calculation uses the ratio of later biomass to first-projection-year biomass. For example, the 2018 assessment forecasts whether 2023 biomass will be below 2019 biomass. [Archived 2018 projection code](https://github.com/afsc-assessments/ebswp_2023/blob/771e4c5e75b3eca4edf9c97712fc5a108d4d13e2/src/pm.tpl#L1905-L1911)
+
+The 2021 outcomes table labels the benchmark as 2021. Its definitions and archived code specify 2022, the catch year. The 2023 outcomes table labels the comparison as 2027 versus 2023. Its definitions and code specify 2028 versus 2024. The 2024 SAFE archive outcomes table labels the benchmark as 2023, while its definitions specify 2025. [2021 definitions](https://apps-afsc.fisheries.noaa.gov/refm/docs/2021/EBSPollock.pdf#page=89) · [Archived 2021 projection code](https://github.com/afsc-assessments/ebswp_2023/blob/138e926998a086d47c2bcd48756bd02860610df6/src/pm.tpl#L2349-L2353) · [2023 definitions](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2023/EBSPollock.pdf#page=85) · [Archived 2023 projection code](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2394-L2399) · [2024 archive definitions](https://files.npfmc.org/SAFE/2024/EBSpollock.pdf#page=95)
+
+The 2018–2021 assessments have fitted Model 26.0 biomass estimates in both the catch year (2019–2022) and the outcome year (2023–2026). The 2022–2024 assessments target 2027–2029, beyond the fitted period. @tbl-historical-catch-biomass shows the same three catch scenarios and interpolation brackets for the four eligible assessments. Its realized catch column gives the assessment-year total. The source chapters are linked in @tbl-historical-effort.
+
+```{r}
+#| label: tbl-historical-catch-biomass
+#| tbl-cap: "Probability that spawning biomass four years after the catch scenario is below catch-year biomass."
+
+catch_biomass_rows <- list(
+  "2018" = c("1000" = 31, "1250" = 38, "1374" = 42, "1500" = 45),
+  "2019" = c("1000" = 22, "1250" = 28, "1387" = 32, "1500" = 34),
+  "2020" = c("1150" = 28, "1300" = 33, "1350" = 34, "1450" = 38),
+  "2021" = c("1000" = 21, "1150" = 26, "1300" = 31, "1375" = 34, "1450" = 37)
+)
+
+catch_biomass <- realized_forecasts(catch_biomass_rows) |>
+  dplyr::mutate(
+    ssb_year = catch_year + 4L,
+    catch_ssb_kt = unname(ssb_kt[as.character(catch_year)]),
+    outcome_ssb_kt = unname(ssb_kt[as.character(ssb_year)]),
+    decline = outcome_ssb_kt < catch_ssb_kt,
+    direction_agreed = (probability > 0.5) == decline
+  )
+stopifnot(all(is.finite(catch_biomass$catch_ssb_kt)), all(is.finite(catch_biomass$outcome_ssb_kt)))
+
+historical_scenarios(catch_biomass_rows) |>
+  dplyr::left_join(dplyr::select(catch_biomass, assessment_year, ssb_year), by = "assessment_year") |>
+  dplyr::select(
+    catch_biomass_assessment = assessment_year, catch_biomass_assessment_catch_t = catch_t,
+    catch_biomass_target_year = ssb_year, catch_biomass_1200 = kt_1200,
+    catch_biomass_1375 = kt_1375, catch_biomass_1400 = kt_1400
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    catch_biomass_assessment = "Assessment year",
+    catch_biomass_assessment_catch_t = "Realized catch (t)",
+    catch_biomass_target_year = "Biomass year",
+    catch_biomass_1200 = "1,200 kt", catch_biomass_1375 = "1,375 kt", catch_biomass_1400 = "1,400 kt"
+  ) |>
+  gt::fmt_integer(columns = catch_biomass_assessment_catch_t) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(catch_biomass_1200, catch_biomass_1375, catch_biomass_1400))
+  )
+```
+
+@tbl-retrospective-catch-biomass scores the forecast interpolated at the realized first-year catch. The historical projections carried the fishing mortality implied by that catch forward. Both biomass values in each comparison come from the same later Model 26.0 fit.
+
+```{r}
+#| label: tbl-retrospective-catch-biomass
+#| tbl-cap: "Historical forecasts of a four-year biomass decline and subsequent biomass estimates from Model 26.0."
+
+catch_biomass_hits <- sum(catch_biomass$direction_agreed)
+catch_biomass_brier <- brier_score(catch_biomass$probability, catch_biomass$decline)
+catch_biomass_brier_constant <- brier_score(0.5, catch_biomass$decline)
+catch_biomass_brier_no_decline <- brier_score(0, catch_biomass$decline)
+
+catch_biomass |>
+  dplyr::mutate(catch_biomass_decline = dplyr::if_else(decline, "Yes", "No")) |>
+  dplyr::select(
+    catch_biomass_catch_year = catch_year, catch_biomass_catch_t = catch_t,
+    scored_catch_biomass_year = ssb_year, catch_biomass_forecast = probability,
+    catch_year_ssb_kt = catch_ssb_kt, four_year_ssb_kt = outcome_ssb_kt, catch_biomass_decline
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    catch_biomass_catch_year = "Catch year", catch_biomass_catch_t = "Realized catch (t)",
+    scored_catch_biomass_year = "Biomass year", catch_biomass_forecast = "Forecast chance of decline",
+    catch_year_ssb_kt = "Catch-year biomass (kt)", four_year_ssb_kt = "Later biomass (kt)",
+    catch_biomass_decline = "Decline?"
+  ) |>
+  gt::fmt_integer(columns = c(catch_biomass_catch_t, catch_year_ssb_kt, four_year_ssb_kt)) |>
+  gt::fmt_percent(columns = catch_biomass_forecast, decimals = 1)
+```
+
+The forecasts favored stable or increasing biomass in all four cases, matching the later estimates in `r catch_biomass_hits` of `r nrow(catch_biomass)` cases. The 2021 assessment assigned a 24.5% chance of decline. The later fit estimates an 18.3% decline from 2022 to 2026, the only decline in the four comparisons. Using 2021 as the starting year, as printed in the outcomes table, would classify this comparison as an increase.
+
+The Brier score was `r sprintf("%.3f", catch_biomass_brier)`, compared with `r sprintf("%.3f", catch_biomass_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", catch_biomass_brier_no_decline)` for always forecasting no decline. The scores differ little across these four comparisons, which span overlapping four-year periods.
 
 ## Spawning biomass below BMSY
 
