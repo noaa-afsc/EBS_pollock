@@ -14,7 +14,7 @@ execute:
   message: false
 ---
 
-This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort, spawning biomass relative to its historical mean, catch-year biomass, and BMSY, and fishing mortality above FMSY. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
+This development note summarizes the 2018–2024 eastern Bering Sea pollock decision-table forecasts for theoretical fishing effort, spawning biomass, and fishing mortality above FMSY. The biomass checks cover the historical mean, catch-year biomass, BMSY, and B20%. The 2025 SAFE contribution was a catch report, so the forecast series ends with the 2024 assessment. The retrospective checks use later estimates from the 2026 Model 26.0 fit, including its estimates for 2025. Realized annual catches come from Table 1 of the submitted assessment. [Council-submitted 2026 SAFE](https://github.com/noaa-afsc/EBS_pollock/releases/tag/safe-2026-council-2026-11-22)
 
 ## Theoretical fishing effort
 
@@ -665,6 +665,106 @@ bmsy_second_backtest |>
 All six later biomass estimates exceed their historical *B*~MSY~ benchmarks. The forecasts favored that outcome in `r bmsy_second_hits` of `r nrow(bmsy_second_backtest)` cases. The 2021 assessment assigned a 54.9% chance of below-benchmark biomass in 2024. The later fit estimates 3,526 kt for that year against a benchmark of 2,220 kt.
 
 The Brier score was `r sprintf("%.3f", bmsy_second_brier)`, compared with `r sprintf("%.3f", bmsy_second_brier_constant)` for a constant 50% forecast and `r sprintf("%.3f", bmsy_second_brier_above)` for always forecasting above *B*~MSY~. The absence of below-benchmark outcomes in the common fit limits the check to years estimated above the threshold.
+
+## Spawning biomass below B20%
+
+This decision-table row forecasts whether spawning biomass two years after the catch scenario falls below *B*~20%~. The ADMB model calculates that threshold as 20% of *B*~0~, the equilibrium unfished female spawning biomass from the stock–recruitment model. The check uses one fifth of the *B*~0~ point estimate published in each assessment. [Archived 2018 projection code](https://github.com/afsc-assessments/ebswp_2023/blob/771e4c5e75b3eca4edf9c97712fc5a108d4d13e2/src/pm.tpl#L1905-L1911) · [Archived 2023 reference-point calculation](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L3176-L3197)
+
+The 2018–2023 assessments have fitted Model 26.0 biomass outcomes for 2021–2026. The 2023 outcomes table prints 2025. Its definitions and the archived ADMB calculation specify 2026. The 2024 assessment targets 2027, beyond the fitted period. [2023 definitions, Table 33](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2023/EBSPollock.pdf#page=85) · [Archived 2023 projection code](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2393-L2399)
+
+@tbl-historical-b20 shows the same three catch scenarios and interpolation brackets for the six assessments with fitted outcomes. The realized catch column gives the catch in the assessment year. The source decision tables are linked in @tbl-historical-effort. The analysis uses the published whole-percent forecasts, including entries rounded to zero.
+
+```{r}
+#| label: tbl-historical-b20
+#| tbl-cap: "Probability that spawning biomass two years after the catch scenario is below B20%."
+
+b20_rows <- list(
+  "2018" = c("1000" = 1, "1250" = 1, "1374" = 2, "1500" = 2),
+  "2019" = c("1000" = 0, "1250" = 1, "1387" = 1, "1500" = 1),
+  "2020" = c("1150" = 1, "1300" = 2, "1350" = 2, "1450" = 2),
+  "2021" = c("1000" = 4, "1150" = 5, "1300" = 7, "1375" = 8, "1450" = 9),
+  "2022" = c("1150" = 0, "1300" = 0, "1450" = 0),
+  "2023" = c("1150" = 0, "1260" = 1, "1300" = 1, "1450" = 1)
+)
+
+b20_forecasts <- realized_forecasts(b20_rows) |>
+  dplyr::mutate(ssb_year = catch_year + 2L)
+
+historical_scenarios(b20_rows) |>
+  dplyr::left_join(dplyr::select(b20_forecasts, assessment_year, ssb_year), by = "assessment_year") |>
+  dplyr::select(
+    b20_assessment = assessment_year, b20_assessment_catch_t = catch_t,
+    b20_target_year = ssb_year, b20_1200 = kt_1200, b20_1375 = kt_1375, b20_1400 = kt_1400
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    b20_assessment = "Assessment year", b20_assessment_catch_t = "Realized catch (t)",
+    b20_target_year = "Biomass year", b20_1200 = "1,200 kt", b20_1375 = "1,375 kt",
+    b20_1400 = "1,400 kt"
+  ) |>
+  gt::fmt_integer(columns = b20_assessment_catch_t) |>
+  gt::tab_style(
+    style = gt::cell_text(whitespace = "nowrap"),
+    locations = gt::cells_body(columns = c(b20_1200, b20_1375, b20_1400))
+  )
+```
+
+@tbl-retrospective-b20 scores the forecast interpolated at the realized catch in the first projection year. The original projections carry forward the fishing mortality implied by that catch. The comparison pairs the later fitted spawning biomass with the original assessment's threshold.
+
+```{r}
+#| label: tbl-retrospective-b20
+#| tbl-cap: "Historical below-B20% forecasts at realized first-year catches and later Model 26.0 biomass estimates."
+
+b20_reference <- tibble::tibble(
+  assessment_year = 2018:2023,
+  b0_kt = c(5866, 5748, 5792, 5575, 6653, 6728),
+  b0_source = c(
+    "[2018](https://apps-afsc.fisheries.noaa.gov/REFM/docs/2018/BSAI/2018EBSpollock.pdf#page=24)",
+    "[2019](https://apps-afsc.fisheries.noaa.gov/refm/docs/2019/EBSPollock.pdf#page=24)",
+    "[2020](https://apps-afsc.fisheries.noaa.gov/refm/docs/2020/EBSPollock.pdf#page=26)",
+    "[2021](https://apps-afsc.fisheries.noaa.gov/refm/docs/2021/EBSPollock.pdf#page=29)",
+    "[2022](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2022/EBSPollock.pdf#page=24)",
+    "[2023](https://apps-afsc.fisheries.noaa.gov/Plan_Team/2023/EBSPollock.pdf#page=32)"
+  )
+)
+
+b20_backtest <- b20_forecasts |>
+  dplyr::left_join(b20_reference, by = "assessment_year") |>
+  dplyr::mutate(
+    original_b20_kt = 0.2 * b0_kt,
+    b20_later_ssb_kt = unname(ssb_kt[as.character(ssb_year)]),
+    below_b20 = b20_later_ssb_kt < original_b20_kt,
+    direction_agreed = (probability > 0.5) == below_b20
+  )
+stopifnot(all(is.finite(b20_backtest$b20_later_ssb_kt)), all(is.finite(b20_backtest$original_b20_kt)))
+
+b20_hits <- sum(b20_backtest$direction_agreed)
+b20_brier <- brier_score(b20_backtest$probability, b20_backtest$below_b20)
+b20_brier_constant <- brier_score(0.5, b20_backtest$below_b20)
+b20_brier_above <- brier_score(0, b20_backtest$below_b20)
+
+b20_backtest |>
+  dplyr::mutate(b20_outcome = dplyr::if_else(below_b20, "Yes", "No")) |>
+  dplyr::select(
+    scored_b20_year = ssb_year, b20_catch_year = catch_year, b20_realized_catch_t = catch_t,
+    b20_forecast = probability, b20_later_ssb_kt, original_b20_kt, b20_outcome, b0_source
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    scored_b20_year = "Biomass year", b20_catch_year = "Catch year",
+    b20_realized_catch_t = "Realized catch (t)", b20_forecast = "Forecast chance below B20%",
+    b20_later_ssb_kt = "Later biomass (kt)", original_b20_kt = "Historical B20% (kt)",
+    b20_outcome = "Below B20%?", b0_source = "B₀ source"
+  ) |>
+  gt::fmt_integer(columns = c(b20_realized_catch_t, b20_later_ssb_kt)) |>
+  gt::fmt_number(columns = original_b20_kt, decimals = 1) |>
+  gt::fmt_percent(columns = b20_forecast, decimals = 1) |>
+  gt::fmt_markdown(columns = b0_source)
+```
+
+The forecasts favored above-threshold biomass in all six cases, matching the later estimates in `r b20_hits` of `r nrow(b20_backtest)` cases. The largest forecast chance of falling below the threshold was 4.7% in the 2021 assessment for biomass in 2024.
+
+The Brier score was `r sprintf("%.4f", b20_brier)`, compared with `r sprintf("%.4f", b20_brier_constant)` for a constant 50% forecast and `r sprintf("%.4f", b20_brier_above)` for always forecasting above *B*~20%~. Performance on below-threshold outcomes remains untested in this sample.
 
 ## Fishing mortality above FMSY
 
