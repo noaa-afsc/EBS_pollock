@@ -1211,6 +1211,7 @@ grade_row <- function(label, anchor, forecasts, event) {
   cases <- length(outcome)
   events <- sum(outcome)
   tibble::tibble(
+    row_anchor = anchor,
     row_link = sprintf("[%s](#%s)", label, anchor),
     cases = cases,
     events = events,
@@ -1328,6 +1329,104 @@ event_rate_grades |>
 
 The first age-diversity row was the only one to beat this baseline. Its Brier score was **0.2327**, compared with **0.2449** for always giving the event a 3-in-7 chance. Six rows had zero fitted events. Their baseline therefore assigns a 0% chance and scores zero. Those rows show how the forecasts performed in years when the event stayed absent.
 
+### Event rates available at forecast time
+
+For each forecast, this baseline counts how often the event occurred in that assessment's own fitted history. All seven archived fits begin in 1964, so the main comparison uses 1964 through the assessment year. The 1978 column shows how the score changes when the count starts in the same year as the historical spawning biomass mean. Both versions use the benchmarks from the assessment that issued the forecast, and both are scored against the same later Model 26.0 outcomes as the decision-table forecast.
+
+For an increase in effort or a four-year biomass decline, both years in the comparison have to fall within the historical window. For age diversity, each historical year uses the assessment-year spawning weights, as in the forecast, and is compared with that assessment's 1994 index. The event rates summarize the mix of catches and stock conditions in the historical fits. The original forecasts are evaluated at the realized catch in the first projection year. [Archived decision calculations](https://github.com/afsc-assessments/ebs_pollock_safe/blob/b25f661f57f41580fd9fcc87ea4dee6063e7e58b/2024/runs/lastyr/pm.tpl#L2299-L2408)
+
+@tbl-available-event-rate-brier shows how the historical rates vary across assessments. The difference uses the 1964-start baseline. A negative value means the decision-table forecast had less probability error.
+
+```{r}
+#| label: tbl-available-event-rate-brier
+#| tbl-cap: "Brier scores against historical event rates available when each forecast was issued."
+
+# Counts extracted from each final historical ADMB fit through its terminal year.
+# SSB, F, N, wt_ssb and H are in pm.rep. Maturity is in Input_Log.rep.
+# Use vintage Bmsy, Bzero and Fmsy from pm.std. Use the vintage's age-6 or
+# age-mean F proxy, SSB mean for 1978 through the year before assessment,
+# and pooled age 1–5 fraction from 1964 through that assessment.
+historical_event_counts <- tibble::tribble(
+  ~history_start, ~assessment_year, ~increase, ~below_mean, ~decline,
+  ~below_bmsy, ~below_b20, ~above_pooled, ~below_1994, ~above_fmsy,
+  1964L, 2018L, 26L, 29L, 22L, 25L, 12L, 27L, 8L, 0L,
+  1964L, 2019L, 28L, 32L, 23L, 23L, 11L, 29L, 7L, 0L,
+  1964L, 2020L, 29L, 29L, 24L, 24L, 11L, 29L, 6L, 3L,
+  1964L, 2021L, 29L, 34L, 24L, 27L, 12L, 30L, 8L, 0L,
+  1964L, 2022L, 28L, 32L, 25L, 32L, 13L, 30L, 10L, 0L,
+  1964L, 2023L, 30L, 31L, 25L, 40L, 12L, 31L, 9L, 2L,
+  1964L, 2024L, 30L, 33L, 26L, 26L, 12L, 31L, 13L, 0L,
+  1978L, 2018L, 19L, 15L, 15L, 11L, 3L, 14L, 8L, 0L,
+  1978L, 2019L, 21L, 18L, 17L, 9L, 3L, 15L, 7L, 0L,
+  1978L, 2020L, 22L, 15L, 18L, 10L, 3L, 15L, 6L, 0L,
+  1978L, 2021L, 21L, 20L, 18L, 13L, 3L, 16L, 8L, 0L,
+  1978L, 2022L, 19L, 18L, 18L, 18L, 3L, 18L, 10L, 0L,
+  1978L, 2023L, 21L, 17L, 19L, 26L, 3L, 19L, 9L, 0L,
+  1978L, 2024L, 21L, 19L, 19L, 12L, 3L, 17L, 13L, 0L
+)
+
+historical_event_probability <- function(assessment_year, event, start = 1964L, lag = 0L) {
+  history <- dplyr::filter(historical_event_counts, history_start == start)
+  events <- history[[event]][match(assessment_year, history$assessment_year)]
+  cases <- assessment_year - start + 1L - lag
+  stopifnot(all(is.finite(events)), all(cases > 0), all(events >= 0 & events <= cases))
+  events / cases
+}
+
+score_available_rate <- function(anchor, forecasts, event, lag = 0L) {
+  origin <- forecasts$assessment_year
+  rate <- historical_event_probability(origin, event, lag = lag)
+  recent_rate <- historical_event_probability(origin, event, start = 1978L, lag = lag)
+  tibble::tibble(
+    row_anchor = anchor,
+    rate_min = min(rate),
+    rate_max = max(rate),
+    available_brier = brier_score(rate, forecasts[[event]]),
+    recent_history_brier = brier_score(recent_rate, forecasts[[event]])
+  )
+}
+
+available_rates <- dplyr::bind_rows(
+  score_available_rate("tbl-retrospective-effort", retrospective, "increase", lag = 1L),
+  score_available_rate("tbl-retrospective-biomass", biomass, "below_mean"),
+  score_available_rate("tbl-retrospective-biomass-second", biomass_second, "below_mean"),
+  score_available_rate("tbl-retrospective-catch-biomass", catch_biomass, "decline", lag = 4L),
+  score_available_rate("tbl-retrospective-bmsy", bmsy_backtest, "below_bmsy"),
+  score_available_rate("tbl-retrospective-bmsy-second", bmsy_second_backtest, "below_bmsy"),
+  score_available_rate("tbl-retrospective-b20", b20_backtest, "below_b20"),
+  score_available_rate("tbl-retrospective-age15", age15_backtest, "above_pooled"),
+  score_available_rate("tbl-retrospective-diversity-first", diversity_first_backtest, "below_1994"),
+  score_available_rate("tbl-retrospective-diversity-second", diversity_second_backtest, "below_1994"),
+  score_available_rate("tbl-retrospective-fmsy", fmsy_backtest, "above_fmsy")
+)
+
+available_rate_grades <- decision_grades |>
+  dplyr::left_join(available_rates, by = "row_anchor", relationship = "one-to-one")
+stopifnot(all(is.finite(available_rate_grades$available_brier)))
+
+available_rate_grades |>
+  dplyr::transmute(
+    available_row = row_link,
+    available_range = sprintf("%.1f–%.1f%%", 100 * rate_min, 100 * rate_max),
+    available_forecast_score = brier,
+    available_baseline_score = available_brier,
+    available_difference = brier - available_brier,
+    available_recent_score = recent_history_brier
+  ) |>
+  gt::gt() |>
+  gt::cols_label(
+    available_row = "Decision-table row", available_range = "1964-start rate range",
+    available_forecast_score = "Forecast Brier", available_baseline_score = "1964-start Brier",
+    available_difference = "Forecast minus baseline", available_recent_score = "1978-start Brier"
+  ) |>
+  gt::fmt_markdown(columns = available_row) |>
+  gt::fmt_number(columns = c(available_forecast_score, available_baseline_score, available_recent_score),
+                 decimals = 4) |>
+  gt::fmt_number(columns = available_difference, decimals = 4, force_sign = TRUE)
+```
+
+Using the full history, **`r sum(with(available_rate_grades, brier < available_brier))` of `r nrow(available_rate_grades)`** forecasts beat their baseline. Starting in 1978, **`r sum(with(available_rate_grades, brier < recent_history_brier))`** beat it, the below-B20% row and the first age-diversity row. In the longer history, years before 1978 raise the rates of below-mean and below-BMSY biomass. That change accounts for the differences in which rows beat their baselines.
+
 ### Matched outcome-year comparison
 
 @tbl-matched-decision-rows compares each pair over the years covered by both rows. The first row was forecast closer to the outcome year. Each forecast keeps its own assessment, realized catch and benchmark. Matching the years gives both rows the same set of outcome years, while the information available at the time of each forecast still differs.
@@ -1342,11 +1441,14 @@ score_matched_rows <- function(label, first, second, year, event,
     tibble::tibble(
       outcome_year = first[[year]], first_event = first[[event]],
       first_probability = first$probability, first_alternate = alternate_first,
+      first_history = historical_event_probability(first$assessment_year, event),
       first_match = first$direction_agreed
     ),
     tibble::tibble(
       outcome_year = second[[year]], second_event = second[[event]],
-      second_probability = second$probability, second_match = second$direction_agreed
+      second_probability = second$probability,
+      second_history = historical_event_probability(second$assessment_year, event),
+      second_match = second$direction_agreed
     ),
     by = "outcome_year", relationship = "one-to-one"
   )
@@ -1360,6 +1462,8 @@ score_matched_rows <- function(label, first, second, year, event,
     first_brier = brier_score(matched$first_probability, matched$first_event),
     second_brier = brier_score(matched$second_probability, matched$second_event),
     first_archive_brier = brier_score(matched$first_alternate, matched$first_event),
+    first_history_brier = brier_score(matched$first_history, matched$first_event),
+    second_history_brier = brier_score(matched$second_history, matched$second_event),
     first_matches = sum(matched$first_match),
     second_matches = sum(matched$second_match)
   )
@@ -1385,18 +1489,27 @@ matched_decision_rows |>
     ),
     matched_first_brier = first_brier,
     matched_second_brier = second_brier,
+    matched_first_history = first_history_brier,
+    matched_second_history = second_history_brier,
     matched_first_matches = sprintf("%d/%d", first_matches, cases),
     matched_second_matches = sprintf("%d/%d", second_matches, cases)
   ) |>
   gt::gt() |>
   gt::tab_spanner(label = "Brier score", columns = c(matched_first_brier, matched_second_brier)) |>
+  gt::tab_spanner(label = "Historical baseline Brier",
+                  columns = c(matched_first_history, matched_second_history)) |>
   gt::tab_spanner(label = "Forecast matches", columns = c(matched_first_matches, matched_second_matches)) |>
+  gt::cols_width(matched_pair ~ gt::px(150)) |>
   gt::cols_label(
     matched_pair = "Decision-table pair", matched_years = "Fitted years", matched_events = "Fitted events",
     matched_first_brier = "First row", matched_second_brier = "Second row",
+    matched_first_history = "First row", matched_second_history = "Second row",
     matched_first_matches = "First row", matched_second_matches = "Second row"
   ) |>
-  gt::fmt_number(columns = c(matched_first_brier, matched_second_brier), decimals = 3) |>
+  gt::fmt_number(
+    columns = c(matched_first_brier, matched_second_brier, matched_first_history, matched_second_history),
+    decimals = 3
+  ) |>
   gt::cols_align(
     align = "center",
     columns = c(matched_years, matched_events, matched_first_matches, matched_second_matches)
@@ -1405,7 +1518,9 @@ matched_decision_rows |>
 
 Both rows put each fitted outcome on the same side of their benchmarks in `r sum(matched_decision_rows$cases - matched_decision_rows$event_disagreements)` of `r sum(matched_decision_rows$cases)` comparisons. The historical-mean and BMSY comparisons therefore show how the forecasts performed when biomass stayed above the benchmark.
 
-For the shared years, the event-rate baseline also scores zero for the historical-mean and BMSY pairs. Age diversity fell below 1994 in two of the four shared years, giving a 50% baseline forecast and a Brier score of **0.250**. The first age-diversity row beat that score at **0.157**. The second scored **0.438**.
+For the shared years, the hindsight baseline scores zero for the historical-mean and BMSY pairs. Age diversity fell below 1994 in two of the four shared years, giving a 50% hindsight forecast and a Brier score of **0.250**. The first age-diversity row beat that score at **0.157**. The second scored **0.438**.
+
+The historical baseline columns use the fitted years from 1964 through the assessment that issued each forecast. Both biomass rows in each pair beat that baseline on the shared years. For age diversity, the first row beats its baseline and the second has a higher error.
 
 - **Historical mean.** The direction tally gives one wrong mark whether a forecast puts 51% or 96% on the wrong outcome. The Brier score gives a bigger penalty to a more confident miss.
 
