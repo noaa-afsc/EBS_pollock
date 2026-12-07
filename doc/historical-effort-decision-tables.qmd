@@ -1198,6 +1198,10 @@ The Brier score was `r sprintf("%.3f", fmsy_brier)`, compared with `r sprintf("%
 
 ## Conclusion
 
+- **Lowest Brier score.** The row predicting spawning biomass below B20% scored **0.0005**. Biomass stayed above that threshold in all six fitted cases, so its ability to warn of a crossing remains untested.
+- **Strongest evidence of added value.** The first age-diversity row, which predicts whether the age diversity of spawning biomass will be below its 1994 level, beat both forecast-time baselines. It was the only row to beat the rule of always picking the most common fitted outcome, with **five of seven** correct versus four of seven. It favored below-1994 diversity in one of the three years when the later fit put diversity below that level.
+- **Weakest in this backtest.** The row predicting that the share of age 1–5 pollock would exceed its historical benchmark had the highest Brier score (**0.5982**). It favored the wrong outcome in all four fitted cases and trailed both forecast-time baselines by the widest margin.
+
 The probability grade compares each row's Brier score with 0.250, the score for giving every event a 50% chance. Lower is better. “Forecast matches” counts how often the forecast's more likely outcome agreed with the later fit. “Baseline matches” counts how often a rule that always picks the most common fitted outcome would have agreed. The direction grade compares those two counts. The baseline uses the same cases being graded, so it shows how well that simple choice would have worked in this sample.
 
 @tbl-decision-table-grades uses the primary table versions and the fitted outcomes from each check. “Fitted events” counts how often the condition named in the row occurred. Each row links to the checks at realized catches.
@@ -1286,9 +1290,9 @@ decision_grades |>
   )
 ```
 
-`r sum(decision_grades$probability_grade == "Better")` of the `r nrow(decision_grades)` rows beat a 50–50 forecast. Among the `r sum(both_outcomes)` rows where both outcomes occurred, only the catch-year biomass and first age-diversity rows beat 50–50, and both gains were small. The lowest scores came from two rows where biomass stayed above its B20% threshold and fishing mortality stayed below FMSY in every fitted case. Checking whether those rows give an early warning requires fitted years when the thresholds are crossed.
+`r sum(decision_grades$probability_grade == "Better")` of the `r nrow(decision_grades)` rows beat a 50–50 forecast. Among the `r sum(both_outcomes)` rows where both outcomes occurred, only the catch-year biomass and first age-diversity rows beat 50–50, and both gains were small. The row predicting fishing mortality above FMSY also had a low Brier score. Fishing mortality stayed below FMSY in all seven fitted cases, so its ability to warn of an exceedance remains untested.
 
-The first age-diversity row was the only one whose more likely outcome matched more often than the common-outcome rule. It still flagged only one of the three below-1994 years. The first historical-mean row flagged both years that fell below the mean, but it also gave high chances of a drop in two years that the later fit put above the mean. Those two confident misses help explain its higher Brier score despite five correct direction calls.
+The first historical-mean row flagged both years that fell below the mean, but it also gave high chances of a drop in two years that the later fit put above the mean. Those two confident misses help explain its higher Brier score despite five correct direction calls.
 
 Each grade describes four to seven fitted cases. The rows cover different outcomes, years and forecast horizons, and the comparisons all use estimates from the same later assessment fit.
 
@@ -1425,7 +1429,7 @@ available_rate_grades |>
   gt::fmt_number(columns = available_difference, decimals = 4, force_sign = TRUE)
 ```
 
-Using the full history, **`r sum(with(available_rate_grades, brier < available_brier))` of `r nrow(available_rate_grades)`** rows beat their baseline. Starting in 1978, **`r sum(with(available_rate_grades, brier < recent_history_brier))`** beat it, the below-B20% row and the first age-diversity row.
+Using the full history, **`r sum(with(available_rate_grades, brier < available_brier))` of `r nrow(available_rate_grades)`** rows beat their baseline, with the largest gain for the second BMSY row. Starting in 1978, **`r sum(with(available_rate_grades, brier < recent_history_brier))`** beat it, the below-B20% row and the first age-diversity row.
 
 #### Why the start year matters
 
