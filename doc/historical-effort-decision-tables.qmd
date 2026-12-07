@@ -156,11 +156,16 @@ effort_ratios <- list(
   "2019" = c("1000" = 0.911405, "1250" = 1.17125, "1387" = 1.32020, "1500" = 1.44681),
   "2020" = c("1150" = 0.880106, "1300" = 1.01056, "1350" = 1.05499, "1450" = 1.14534) *
     age6_adjustment_2020,
-  "2021" = c("1150" = 0.994422, "1300" = 1.15671, "1375" = 1.24148, "1450" = 1.32883),
+  "2021" = c("1000" = 0.841124, "1150" = 0.994422, "1300" = 1.15671, "1375" = 1.24148, "1450" = 1.32883),
   "2022" = c("1150" = 0.916718, "1300" = 1.04876, "1450" = 1.18402),
   "2023" = c("1150" = 0.856190, "1260" = 0.945570, "1300" = 0.978433, "1450" = 1.10343),
   "2024" = c("975" = 0.651115, "1300" = 0.892839, "1625" = 1.14923)
 )
+
+projected_effort_change <- function(assessment_year, catch_kt) {
+  ratios <- effort_ratios[[as.character(assessment_year)]]
+  interpolate(ratios, catch_kt)$estimate_pct - 1
+}
 
 projected_effort <- tidyr::expand_grid(
   assessment_year = as.integer(names(effort_ratios)),
@@ -168,7 +173,7 @@ projected_effort <- tidyr::expand_grid(
 ) |>
   dplyr::rowwise() |>
   dplyr::mutate(
-    projected_change = interpolate(effort_ratios[[as.character(assessment_year)]], target_kt)$estimate_pct - 1,
+    projected_change = projected_effort_change(assessment_year, target_kt),
     chance_increase = interpolate(decision_rows[[as.character(assessment_year)]], target_kt)$estimate_pct / 100
   ) |>
   dplyr::ungroup()
@@ -198,13 +203,13 @@ projected_effort |>
 
 ### Retrospective check
 
-For each forecast, I interpolated the original probability at the realized next-year catch. I compared it with the change in the same fishing mortality proxy between those two years in the saved 2026 Model 26.0 fit. Both years in a comparison come from that common fit. The mean fishing mortality proxy is the arithmetic mean across ages 1–14 and the 15+ group.
+For each assessment, I interpolated the projected effort change and the chance of an increase at the realized next-year catch. The projection uses the effort estimated in the original assessment year as its starting point. The later change uses the same fishing mortality proxy for both years from the saved 2026 Model 26.0 fit. The mean fishing mortality proxy is the arithmetic mean across ages 1–14 and the 15+ group. In @tbl-retrospective-effort, the difference is the projection minus the later fitted change, in percentage points. I calculated the differences before rounding.
 
 The embedded fishing mortality values were extracted from the Fishery fleet and sex-combined slice of the fit's `quantities$F_flt_age` array. The saved `fit.rds` has SHA-256 `ac11f9a03fd84cb6225188b1c595e016104ccdc4bb642e350e42047efa4dae2e`. The note uses those saved values directly.
 
 ```{r}
 #| label: tbl-retrospective-effort
-#| tbl-cap: "Historical forecasts at realized next-year catches and subsequent changes estimated by Model 26.0."
+#| tbl-cap: "Projected effort changes and chances of an increase at realized catches, compared with later fitted changes from Model 26.0."
 
 later_fit <- tibble::tibble(
   assessment_year = 2018:2024,
@@ -221,8 +226,12 @@ later_fit <- tibble::tibble(
 
 retrospective <- later_fit |>
   dplyr::left_join(realized_forecasts(decision_rows), by = "assessment_year") |>
+  dplyr::rowwise() |>
+  dplyr::mutate(projected_change = projected_effort_change(assessment_year, catch_t / 1000)) |>
+  dplyr::ungroup() |>
   dplyr::mutate(
     change = f_outcome / f_assessment - 1,
+    change_error_pp = 100 * (projected_change - change),
     increase = change > 0,
     direction_agreed = (probability > 0.5) == increase
   )
@@ -239,20 +248,23 @@ archive_agreement <- sum((archive_forecasts > 0.5) == retrospective$increase)
 archive_brier <- brier_score(archive_forecasts, retrospective$increase)
 
 retrospective |>
-  dplyr::mutate(change_label = sprintf("%+.1f%%", 100 * change)) |>
-  dplyr::select(outcome_year, realized_next_t = catch_t, probability, change_label) |>
+  dplyr::select(outcome_year, realized_next_t = catch_t, projected_change, change, change_error_pp, probability) |>
   gt::gt() |>
   gt::cols_label(
     outcome_year = "Outcome year", realized_next_t = "Realized catch (t)",
-    probability = "Forecast chance of higher effort",
-    change_label = "Later estimated change in effort proxy"
+    projected_change = "Projected change", change = "Later fitted change",
+    change_error_pp = "Difference (pp)",
+    probability = "Forecast chance of higher effort"
   ) |>
   gt::fmt_integer(columns = realized_next_t) |>
-  gt::fmt_percent(columns = probability, decimals = 1) |>
-  gt::cols_align(align = "right", columns = change_label)
+  gt::fmt_percent(columns = c(projected_change, change), decimals = 1, force_sign = TRUE) |>
+  gt::fmt_number(columns = change_error_pp, decimals = 1, force_sign = TRUE) |>
+  gt::fmt_percent(columns = probability, decimals = 1)
 ```
 
-The direction favored by the forecasts agreed with the later estimate in `r sum(retrospective$direction_agreed)` of `r nrow(retrospective)` years. The mean squared probability error (Brier score, lower is better) was `r sprintf("%.3f", brier)`, compared with `r sprintf("%.3f", brier_constant)` for a constant 50% forecast. Using the alternative 2024 archived table gives `r sprintf("%.1f%%", 100 * archive_probability)` at the realized 2025 catch. The direction count remains `r archive_agreement` of `r nrow(retrospective)` and the Brier score rises to `r sprintf("%.3f", archive_brier)`.
+The projected change was on average **`r sprintf("%.1f", mean(retrospective$change_error_pp))` percentage points higher** than the later fitted change. The average absolute difference was **`r sprintf("%.1f", mean(abs(retrospective$change_error_pp)))` percentage points**, compared with **`r sprintf("%.1f", 100 * mean(abs(retrospective$change)))` percentage points** if we had forecast no change each year.
+
+The direction given more than a 50% chance agreed with the later estimate in `r sum(retrospective$direction_agreed)` of `r nrow(retrospective)` years. The mean squared probability error (Brier score, lower is better) was `r sprintf("%.3f", brier)`, compared with `r sprintf("%.3f", brier_constant)` for a constant 50% forecast. Using the alternative 2024 archived table gives `r sprintf("%.1f%%", 100 * archive_probability)` at the realized 2025 catch. The direction count remains `r archive_agreement` of `r nrow(retrospective)` and the Brier score rises to `r sprintf("%.3f", archive_brier)`.
 
 These forecasts showed little predictive skill in this comparison. The outcomes are later model estimates of fishing mortality. Seven year-to-year comparisons provide limited evidence about probability calibration, and the estimated direction can vary with assessment vintage. A check against actual fleet effort would require a consistent measure of fishing activity across years.
 
@@ -1360,7 +1372,7 @@ Each grade describes four to seven fitted cases. The rows cover different outcom
 
 Across these three catch scenarios, all seven assessments gave higher catches a higher chance of increased theoretical fishing effort the following year. At **1.2 million tonnes**, three of seven tables gave an increase more than a 50% chance. At **1.375 million** and **1.4 million tonnes**, six of seven did at each catch level. For example, the 2018 assessment projected changes of **−8.0%, +7.1% and +9.4%** at the three catches, with chances of an increase of **34.4%, 64.1% and 67.1%**, respectively. See @tbl-projected-effort.
 
-At the catches actually taken, the forecast got the direction right in **four of seven** cases, the same as always predicting lower effort. The Brier score was **0.261**, slightly higher than both the 50–50 score of **0.250** and the two forecast-time historical baselines. For example, the 2020 assessment gave a **76.1%** chance of an increase at the 2021 catch of about 1.376 million tonnes. The later fit estimated a **45.1% decline**. The catch scenarios show how the model's probability responds to catch. The backtest showed little evidence that those probabilities improved forecasts of the change in effort. See @tbl-retrospective-effort and @tbl-available-event-rate-brier.
+At the catches actually taken, the forecast got the direction right in **four of seven** cases, the same as always predicting lower effort. The Brier score was **0.261**, slightly higher than both the 50–50 score of **0.250** and the two forecast-time historical baselines. The largest gap between projected and later fitted changes was in 2021. At the realized catch of about 1.376 million tonnes, the 2020 assessment projected a **20.7% increase** and gave an increase a **76.1%** chance. The later fit estimated a **45.1% decline**. See @tbl-retrospective-effort and @tbl-available-event-rate-brier.
 
 ### Why the age 1–5 forecasts missed {#why-the-age-share-forecasts-missed}
 
