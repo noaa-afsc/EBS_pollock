@@ -1200,7 +1200,7 @@ The Brier score was `r sprintf("%.3f", fmsy_brier)`, compared with `r sprintf("%
 
 - **Lowest Brier score.** The row predicting spawning biomass below B20% scored **0.0005**. Biomass stayed above that threshold in all six fitted cases, so its ability to warn of a crossing remains untested.
 - **Strongest evidence of added value.** The first age-diversity row, which predicts whether the age diversity of spawning biomass will be below its 1994 level, beat both forecast-time baselines. It was the only row to beat the rule of always picking the most common fitted outcome, with **five of seven** correct versus four of seven. It favored below-1994 diversity in one of the three years when the later fit put diversity below that level.
-- **Weakest in this backtest.** The row predicting that the share of age 1–5 pollock would exceed its historical benchmark had the highest Brier score (**0.5982**). It favored the wrong outcome in all four fitted cases and trailed both forecast-time baselines by the widest margin.
+- **Weakest in this backtest.** The row predicting that the share of age 1–5 pollock would exceed its historical benchmark had the highest Brier score (**0.5982**). It favored the wrong outcome in all four fitted cases and trailed both forecast-time baselines by the widest margin. See the [2019 assessment example](#why-the-age-share-forecasts-missed).
 
 The probability grade compares each row's Brier score with 0.250, the score for giving every event a 50% chance. Lower is better. “Forecast matches” counts how often the forecast's more likely outcome agreed with the later fit. “Baseline matches” counts how often a rule that always picks the most common fitted outcome would have agreed. The direction grade compares those two counts. The baseline uses the same cases being graded, so it shows how well that simple choice would have worked in this sample.
 
@@ -1295,6 +1295,20 @@ decision_grades |>
 The first historical-mean row flagged both years that fell below the mean, but it also gave high chances of a drop in two years that the later fit put above the mean. Those two confident misses help explain its higher Brier score despite five correct direction calls.
 
 Each grade describes four to seven fitted cases. The rows cover different outcomes, years and forecast horizons, and the comparisons all use estimates from the same later assessment fit.
+
+### Effort at different catch levels
+
+Across these three catch scenarios, all seven assessments gave higher catches a higher chance of increased theoretical fishing effort the following year. At **1.2 million tonnes**, three of seven tables gave an increase more than a 50% chance. At **1.375 million** and **1.4 million tonnes**, six of seven did at each catch level. For example, the 2018 assessment gave chances of **34.4%, 64.1% and 67.1%** at those three catches. These percentages describe the chance of an increase in the model's fishing mortality measure. See @tbl-historical-effort.
+
+At the catches actually taken, the forecast got the direction right in **four of seven** cases, the same as always predicting lower effort. The Brier score was **0.261**, slightly higher than both the 50–50 score of **0.250** and the two forecast-time historical baselines. For example, the 2020 assessment gave a **76.1%** chance of an increase at the 2021 catch of about 1.376 million tonnes. The later fit estimated a **45.1% decline**. The catch scenarios show how the model's probability responds to catch. The backtest showed little evidence that those probabilities improved forecasts of the change in effort. See @tbl-retrospective-effort and @tbl-available-event-rate-brier.
+
+### Why the age 1–5 forecasts missed {#why-the-age-share-forecasts-missed}
+
+All four forecasts gave at least a two-in-three chance that ages 1–5 would make up a larger share of the stock than in the pooled historical record. In the later fit, the share was below the benchmark in every case. The share depends on how many older fish are in the stock, too. Compared with their historical annual averages, both age groups were less abundant in 2023, with a larger percentage shortfall among young fish. Both groups were more abundant in 2024–2026, with a larger percentage increase among fish age 6 and older.
+
+Using the actual 2020 catch to interpolate the 2019 decision table gives a **78.4% chance** that the young-fish share in 2024 would exceed its historical benchmark. The later fit estimated that **86.3%** of the fish in 2024 were ages 1–5, below the **92.9%** benchmark from pooling its fitted counts for 1964–2019. See @tbl-retrospective-age15.
+
+The 2019 assessment estimated about **19 billion** age-1 fish in the 2018 year class. The 2026 assessment revised that estimate to about **88 billion**. By 2024, that year class had reached age 6 and made up about four out of every five fish age 6 and older in the later fit. The large number of older fish kept the young-fish share below its benchmark even though young fish were more abundant than their historical average. [2019 SAFE recruitment estimates](https://apps-afsc.fisheries.noaa.gov/refm/docs/2019/EBSPollock.pdf#page=78) · [2026 SAFE numbers at age](https://noaa-afsc.github.io/EBS_pollock/2026/assessment.html#tbl-model262-current-numbers-at-age)
 
 ### Event-rate baseline
 
