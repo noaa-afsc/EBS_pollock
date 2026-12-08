@@ -162,8 +162,8 @@ effort_ratios <- list(
   "2024" = c("975" = 0.651115, "1300" = 0.892839, "1625" = 1.14923)
 )
 
-projected_effort_change <- function(assessment_year, catch_kt) {
-  ratios <- effort_ratios[[as.character(assessment_year)]]
+projected_effort_change <- function(assessment_year, catch_kt, ratio_sets = effort_ratios) {
+  ratios <- ratio_sets[[as.character(assessment_year)]]
   interpolate(ratios, catch_kt)$estimate_pct - 1
 }
 
@@ -275,6 +275,100 @@ Total catch rose by less than 1%, from 1.367 million tonnes in 2020 to 1.376 mil
 The catch shifted toward younger fish. Three-year-olds made up about 4% of fish caught in 2020 and 52% in 2021, when the strong 2018 year class reached age 3. Over the same years, the share of six-year-olds fell from 28% to 4%. The later fit put the 2018 year class at about 23 billion age-3 fish in 2021, compared with about 5 billion in the archived projection. With the 2021 data available, Model 26.0 estimated that mean fishing mortality across ages fell by 5.2% and that six-year-olds faced much less pressure relative to other ages. Their estimated fishing mortality fell by 45.1%. [2026 SAFE catch at age](https://noaa-afsc.github.io/EBS_pollock/2026/assessment.html#tbl-fishery-catch-at-age) · [Fitted numbers at age](https://noaa-afsc.github.io/EBS_pollock/2026/assessment.html#tbl-model262-current-numbers-at-age) · [Fishery selectivity](https://noaa-afsc.github.io/EBS_pollock/2026/assessment.html#fig-model260-fishery-selectivity-history)
 
 I repeated the catch calculation with the original projection's fish numbers, weights, natural mortality and 2021 catch held fixed. Using the later fit's age pattern in that calculation lowered age-6 fishing mortality from 0.367 to 0.195 per year, close to the later fit's 0.190. The calculation shows how the same catch can imply very different fishing pressure on six-year-olds. [2026 SAFE catch equation](https://noaa-afsc.github.io/EBS_pollock/2026/assessment.html#sec-model-equations)
+
+### Retrospective using mean fishing mortality across ages {#effort-retrospective-mean-f}
+
+@tbl-retrospective-mean-effort repeats the seven comparisons using the arithmetic mean of fishing mortality across ages 1–14 and 15+ in every assessment. The original check used age-6 fishing mortality for the 2018–2020 forecasts and the age mean for 2021–2024. Each projected and fitted change uses the two years from its own model. The next-year catches are the same in both checks.
+
+The 2018 projection used the same age pattern of fishing as its assessment year, so fishing mortality at age 6 and mean fishing mortality change by the same proportion. The 2018 published probability therefore applies to both measures. For 2019, I converted the age-6 ratio to the mean ratio using the archived age patterns of fishing. I used the archived ADMB parameter covariance and derivatives (`admodel.cov` and `admodel.dep`) to carry uncertainty in both the original ratio and the age-pattern adjustment into the new standard errors. The 2020 archive already reports mean fishing mortality ratios and standard errors. For the 2019 and 2020 reconstructions, I estimated probabilities using the normal approximation at the original catch scenarios, then interpolated to actual catch. The 2021–2024 forecasts already used mean fishing mortality. [2018 decision table](https://apps-afsc.fisheries.noaa.gov/REFM/docs/2018/BSAI/2018EBSpollock.pdf#page=84)
+
+```{r}
+#| label: tbl-retrospective-mean-effort
+#| tbl-cap: "Original and mean-fishing-mortality retrospective comparisons at the same realized next-year catches."
+
+mean_effort_ratios <- effort_ratios
+# The 2019 factor is terminal age-6 relative selectivity divided by
+# projected age-6 relative selectivity, each scaled to mean one.
+mean_effort_ratios[["2019"]] <- effort_ratios[["2019"]] * 0.92580150933
+mean_effort_ratios[["2020"]] <- effort_ratios[["2020"]] / age6_adjustment_2020
+
+# 2019 delta-method SDs from admodel.cov and admodel.dep, in catch-knot order.
+# 2020 SDs are the archived mean-F RelEffort.sd.
+mean_ratio_sd <- list(
+  "2019" = c(0.077740109, 0.101417719, 0.115407021, 0.127565533),
+  "2020" = c(0.158434, 0.182716, 0.191046, 0.208080)
+)
+mean_decision_rows <- decision_rows
+mean_decision_rows[names(mean_ratio_sd)] <- purrr::imap(mean_ratio_sd, function(sd, year) {
+  ratios <- mean_effort_ratios[[year]]
+  stats::setNames(100 * stats::pnorm(1, mean = ratios, sd = sd, lower.tail = FALSE), names(ratios))
+})
+
+# Mean of Model 26.0 Fishery F_flt_age in each year, for all 15 age groups.
+later_mean_f <- c(
+  "2018" = 0.17427935104111, "2019" = 0.19452078828199, "2020" = 0.25523521139093,
+  "2021" = 0.24199783315996, "2022" = 0.17020510047386, "2023" = 0.16259284594705,
+  "2024" = 0.14869334952834, "2025" = 0.16315070753756
+)
+
+mean_effort_check <- retrospective |>
+  dplyr::left_join(
+    realized_forecasts(mean_decision_rows) |>
+      dplyr::select(assessment_year, mean_chance_increase = probability),
+    by = "assessment_year"
+  ) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(mean_projected_change = projected_effort_change(
+    assessment_year, catch_t / 1000, mean_effort_ratios
+  )) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    mean_fitted_change = unname(later_mean_f[as.character(outcome_year)] /
+      later_mean_f[as.character(assessment_year)] - 1),
+    mean_increase = mean_fitted_change > 0
+  )
+
+mean_effort_mae <- 100 * mean(abs(mean_effort_check$mean_projected_change - mean_effort_check$mean_fitted_change))
+mean_effort_brier <- brier_score(mean_effort_check$mean_chance_increase, mean_effort_check$mean_increase)
+
+# Counts of increases in mean F between successive years of each archived fit.
+mean_effort_brier_1964 <- brier_score(
+  c(27, 26, 28, 29, 28, 30, 30) / (mean_effort_check$assessment_year - 1964L),
+  mean_effort_check$mean_increase
+)
+mean_effort_brier_1978 <- brier_score(
+  c(19, 18, 20, 21, 19, 21, 21) / (mean_effort_check$assessment_year - 1978L),
+  mean_effort_check$mean_increase
+)
+
+mean_effort_check |>
+  dplyr::select(
+    mean_effort_outcome = outcome_year, mean_effort_catch = catch_t,
+    original_projection = projected_change, original_fit = change, original_probability = probability,
+    mean_projected_change, mean_fitted_change, mean_chance_increase
+  ) |>
+  gt::gt() |>
+  gt::tab_spanner(label = "Original effort measure", id = "effort-original-measure",
+                  columns = c(original_projection, original_fit, original_probability)) |>
+  gt::tab_spanner(label = "Mean fishing mortality across ages", id = "effort-mean-f-measure",
+                  columns = c(mean_projected_change, mean_fitted_change, mean_chance_increase)) |>
+  gt::cols_label(
+    mean_effort_outcome = "Outcome year", mean_effort_catch = "Catch (t)",
+    original_projection = "Projected change", original_fit = "Later fitted change",
+    original_probability = "Chance of increase", mean_projected_change = "Projected change",
+    mean_fitted_change = "Later fitted change", mean_chance_increase = "Chance of increase"
+  ) |>
+  gt::fmt_integer(columns = mean_effort_catch) |>
+  gt::fmt_percent(columns = c(original_projection, original_fit, mean_projected_change, mean_fitted_change),
+                  decimals = 1, force_sign = TRUE) |>
+  gt::fmt_percent(columns = c(original_probability, mean_chance_increase), decimals = 1)
+```
+
+The average absolute difference between projected and later fitted changes was **`r sprintf("%.1f", mean_effort_mae)` percentage points** using the age mean, down from **`r sprintf("%.1f", mean(abs(retrospective$change_error_pp)))`** using the original measures. Forecasting no change scored **`r sprintf("%.1f", 100 * mean(abs(mean_effort_check$mean_fitted_change)))` points** for the mean and **`r sprintf("%.1f", 100 * mean(abs(retrospective$change)))`** for the original measures. On average, the projections were **`r sprintf("%.1f", 100 * mean(mean_effort_check$mean_projected_change - mean_effort_check$mean_fitted_change))` points higher** than the later fitted changes using the age mean, compared with **`r sprintf("%.1f", mean(retrospective$change_error_pp))` points** using the original measures.
+
+The 2021 outcome accounts for the largest reduction in error. Using mean F, the 2020 assessment projected a **7.9% increase** and the later fit estimated a **5.2% decline**, a gap of **13.1 points** compared with **65.7** at age 6. The mean-F forecast also assigned a lower probability to an increase, **65.1%** compared with **76.1%** at age 6.
+
+Both checks identified the correct direction in **four of seven** years. The Brier score fell from **`r sprintf("%.3f", brier)` to `r sprintf("%.3f", mean_effort_brier)`**. For the mean measure, this was lower than 0.250 for a 50–50 forecast and the historical event-rate scores of **`r sprintf("%.3f", mean_effort_brier_1964)`** starting in 1964 and **`r sprintf("%.3f", mean_effort_brier_1978)`** starting in 1978. The seven fitted directions agreed across the two measures. These comparisons show how the choice of effort measure affects the size of forecast errors in this sample.
 
 ## Spawning biomass below the historical mean
 
@@ -1380,7 +1474,7 @@ Each grade describes four to seven fitted cases. The rows cover different outcom
 
 Across these three catch scenarios, all seven assessments gave higher catches a higher chance of increased theoretical fishing effort the following year. At **1.2 million tonnes**, three of seven tables gave an increase more than a 50% chance. At **1.375 million** and **1.4 million tonnes**, six of seven did at each catch level. For example, the 2018 assessment projected changes of **−8.0%, +7.1% and +9.4%** at the three catches, with chances of an increase of **34.4%, 64.1% and 67.1%**, respectively. See @tbl-projected-effort.
 
-At the catches actually taken, the forecast got the direction right in **four of seven** cases, the same as always predicting lower effort. The Brier score was **0.261**, slightly higher than both the 50–50 score of **0.250** and the two forecast-time historical baselines. The largest gap between projected and later fitted changes was in 2021. At the realized catch of about 1.376 million tonnes, the 2020 assessment projected a **20.7% increase** and gave an increase a **76.1%** chance. The later fit estimated a **45.1% decline**. See the [explanation of the 2021 miss](#why-the-2021-effort-forecast-missed), @tbl-retrospective-effort and @tbl-available-event-rate-brier.
+At the catches actually taken, the forecast got the direction right in **four of seven** cases, the same as always predicting lower effort. The Brier score was **0.261**, slightly higher than both the 50–50 score of **0.250** and the two forecast-time historical baselines. The largest gap between projected and later fitted changes was in 2021. At the realized catch of about 1.376 million tonnes, the 2020 assessment projected a **20.7% increase** and gave an increase a **76.1%** chance. The later fit estimated a **45.1% decline**. Using mean fishing mortality across ages reduced the size of that miss. See the [explanation of the 2021 miss](#why-the-2021-effort-forecast-missed), @tbl-retrospective-mean-effort and @tbl-available-event-rate-brier.
 
 ### Why the age 1–5 forecasts missed {#why-the-age-share-forecasts-missed}
 
